@@ -219,8 +219,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Check header titles
-      expect(find.text('Welcome to GroundTruth'), findsOneWidget);
-      expect(find.text('Enter your email and password to log in'), findsOneWidget);
+      expect(find.text('GroundTruth'), findsOneWidget);
+      expect(find.text('Verified local reporting'), findsOneWidget);
 
       // Check form fields
       expect(find.text('Email or Username'), findsOneWidget);
@@ -234,7 +234,7 @@ void main() {
       await tester.tap(find.text('Sign Up'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Create an Account'), findsOneWidget);
+      expect(find.text('Create Account'), findsWidgets);
       expect(find.text('Full Name'), findsOneWidget);
       expect(find.widgetWithText(ElevatedButton, 'Create Account'), findsOneWidget);
     });

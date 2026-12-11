@@ -3,10 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:groundtruth/models/event_model.dart';
 import 'package:groundtruth/models/post_model.dart';
 import 'package:groundtruth/providers/app_state.dart';
-import 'package:groundtruth/providers/location_service.dart';
 import 'package:groundtruth/utils/geofence_math.dart';
 import 'package:groundtruth/widgets/post/poll_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -243,10 +241,9 @@ void main() {
       );
 
       // Should show results badge and percentages
-      expect(find.text('Results Only (Outside Geofence)'), findsOneWidget);
+      expect(find.text('View Only'), findsOneWidget);
       expect(find.text('75%'), findsOneWidget);
       expect(find.text('25%'), findsOneWidget);
-      expect(find.text('Physical boundary restricted • View results only'), findsOneWidget);
     });
 
     testWidgets('Allows on-site user to vote and change vote', (tester) async {
@@ -269,8 +266,11 @@ void main() {
                     setState(() {
                       votedOption = optId;
                       for (final o in options) {
-                        if (o.id == optId) o.votes = 1;
-                        else o.votes = 0;
+                        if (o.id == optId) {
+                          o.votes = 1;
+                        } else {
+                          o.votes = 0;
+                        }
                       }
                     });
                   },
@@ -282,7 +282,7 @@ void main() {
       );
 
       // Before voting
-      expect(find.text('On-Site Eyewitness Vote'), findsOneWidget);
+      expect(find.text('On-Site Vote'), findsOneWidget);
       expect(find.text('Option A'), findsOneWidget);
       expect(find.text('Option B'), findsOneWidget);
 
@@ -291,7 +291,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(votedOption, equals('opt_a'));
-      expect(find.text('Voted (Change Anytime)'), findsOneWidget);
+      expect(find.text('Voted'), findsOneWidget);
       expect(find.text('100%'), findsOneWidget);
 
       // Now tap Option B to change vote anytime
@@ -299,7 +299,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(votedOption, equals('opt_b'));
-      expect(find.text('Voted (Change Anytime)'), findsOneWidget);
+      expect(find.text('Voted'), findsOneWidget);
       expect(find.text('Option B'), findsOneWidget);
     });
   });

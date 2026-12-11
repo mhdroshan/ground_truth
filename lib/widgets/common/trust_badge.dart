@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 
+/// Minimalist Trust Confidence Badge with tabular score and reduced-motion support.
 class TrustBadge extends StatefulWidget {
   final double confidenceScore;
   final bool isGpsVerified;
@@ -14,8 +15,8 @@ class TrustBadge extends StatefulWidget {
     required this.confidenceScore,
     this.isGpsVerified = true,
     this.isDeviceAttested = true,
-    this.isPulsing = true,
-    this.label = 'VERIFIED',
+    this.isPulsing = false,
+    this.label = 'Verified',
     this.onTap,
   });
 
@@ -32,12 +33,37 @@ class _TrustBadgeState extends State<TrustBadge> with SingleTickerProviderStateM
     super.initState();
     _animController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    )..repeat(reverse: true);
-
-    _pulseAnimation = Tween<double>(begin: 0.85, end: 1.25).animate(
+      duration: const Duration(milliseconds: 1600),
+    );
+    _pulseAnimation = Tween<double>(begin: 0.7, end: 1.0).animate(
       CurvedAnimation(parent: _animController, curve: Curves.easeInOut),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncAnimation();
+  }
+
+  @override
+  void didUpdateWidget(covariant TrustBadge oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isPulsing != oldWidget.isPulsing) {
+      _syncAnimation();
+    }
+  }
+
+  void _syncAnimation() {
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    if (widget.isPulsing && !disableAnimations) {
+      if (!_animController.isAnimating) {
+        _animController.repeat(reverse: true);
+      }
+    } else {
+      _animController.stop();
+      _animController.value = 1.0;
+    }
   }
 
   @override
@@ -48,81 +74,70 @@ class _TrustBadgeState extends State<TrustBadge> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: widget.onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
-        decoration: BoxDecoration(
-          color: const Color(0xFFE8F7F0), // Translucent liquid emerald tint
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: AppColors.verifiedGreen.withValues(alpha: 0.35),
-            width: 0.9,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.verifiedGreen.withValues(alpha: 0.08),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+    final palette = context.gt;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final shouldPulse = widget.isPulsing && !disableAnimations;
+
+    final pill = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: palette.verifiedSoft,
+        borderRadius: BorderRadius.circular(GtPrimitives.radiusPill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (shouldPulse)
+            AnimatedBuilder(
+              animation: _pulseAnimation,
+              builder: (context, _) {
+                return Opacity(
+                  opacity: _pulseAnimation.value,
+                  child: Icon(
+                    Icons.verified_rounded,
+                    size: 12,
+                    color: palette.verified,
+                  ),
+                );
+              },
+            )
+          else
+            Icon(
+              Icons.verified_rounded,
+              size: 12,
+              color: palette.verified,
             ),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (widget.isPulsing)
-              AnimatedBuilder(
-                animation: _pulseAnimation,
-                builder: (context, child) {
-                  return Container(
-                    width: 7,
-                    height: 7,
-                    decoration: BoxDecoration(
-                      color: AppColors.verifiedGreen,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.verifiedGreen.withValues(alpha: 0.6),
-                          blurRadius: 5 * _pulseAnimation.value,
-                          spreadRadius: 2 * (_pulseAnimation.value - 0.8),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              )
-            else
-              Container(
-                width: 7,
-                height: 7,
-                decoration: const BoxDecoration(
-                  color: AppColors.verifiedGreen,
-                  shape: BoxShape.circle,
+          const SizedBox(width: 4),
+          Text(
+            '${widget.confidenceScore.toStringAsFixed(0)}%',
+            style: TextStyle(
+              color: palette.verified,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return Semantics(
+      label: '${widget.label} ${widget.confidenceScore.toStringAsFixed(0)} percent confidence',
+      button: widget.onTap != null,
+      excludeSemantics: true,
+      child: widget.onTap != null
+          ? Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: widget.onTap,
+                borderRadius: BorderRadius.circular(GtPrimitives.radiusPill),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                  child: Center(widthFactor: 1.0, heightFactor: 1.0, child: pill),
                 ),
               ),
-            const SizedBox(width: 6),
-            Text(
-              widget.label,
-              style: const TextStyle(
-                color: AppColors.verifiedGreenText,
-                fontSize: 10,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.8,
-              ),
-            ),
-            const SizedBox(width: 4),
-            Text(
-              '${widget.confidenceScore.toStringAsFixed(0)}%',
-              style: const TextStyle(
-                color: AppColors.verifiedGreenText,
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
-      ),
+            )
+          : pill,
     );
   }
 }

@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:groundtruth/models/user_model.dart';
 import 'package:groundtruth/providers/app_state.dart';
 import 'package:groundtruth/providers/location_service.dart';
 import 'package:groundtruth/screens/edit_personal_info_screen.dart';
@@ -162,7 +161,6 @@ void main() {
 
       // Check for Personal Info option in Settings
       expect(find.text('Personal Info'), findsOneWidget);
-      expect(find.text('Update your name, photo, and contact details'), findsOneWidget);
 
       // Tap on Personal Info
       await tester.tap(find.text('Personal Info'));
@@ -170,8 +168,8 @@ void main() {
 
       // Should have navigated to EditPersonalInfoScreen
       expect(find.byType(EditPersonalInfoScreen), findsOneWidget);
-      expect(find.text('Change Profile Picture'), findsOneWidget);
-      expect(find.text('Save Personal Info'), findsOneWidget);
+      expect(find.text('Change Photo'), findsOneWidget);
+      expect(find.text('Save Changes'), findsOneWidget);
     });
 
     testWidgets('EditPersonalInfoScreen allows editing fields and saving changes', (tester) async {
@@ -182,28 +180,28 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify fields exist
-      expect(find.text('Full Name'), findsOneWidget);
-      expect(find.text('Handle / Public Username'), findsOneWidget);
-      expect(find.text('Email Address'), findsOneWidget);
-      expect(find.text('Coverage Location / Region'), findsOneWidget);
-      expect(find.text('Organization / Publication'), findsOneWidget);
-      expect(find.text('Eyewitness Bio / Focus'), findsOneWidget);
-      expect(find.text('Change Profile Picture'), findsOneWidget);
+      expect(find.text('Name'), findsOneWidget);
+      expect(find.text('Username'), findsOneWidget);
+      expect(find.text('Email'), findsOneWidget);
+      expect(find.text('Location'), findsOneWidget);
+      expect(find.text('Organization'), findsOneWidget);
+      expect(find.text('Bio'), findsOneWidget);
+      expect(find.text('Change Photo'), findsOneWidget);
 
-      // Tap Change Profile Picture to check bottom sheet options
-      await tester.tap(find.text('Change Profile Picture'));
+      // Tap Change Photo to check bottom sheet options
+      await tester.tap(find.text('Change Photo'));
       await tester.pumpAndSettle();
 
       expect(find.text('Take Photo'), findsOneWidget);
-      expect(find.text('Choose from Gallery'), findsOneWidget);
-      expect(find.text('Choose Preset Avatar'), findsOneWidget);
-      expect(find.text('Enter Image URL'), findsOneWidget);
+      expect(find.text('Gallery'), findsOneWidget);
+      expect(find.text('Preset Avatar'), findsOneWidget);
+      expect(find.text('Image URL'), findsOneWidget);
 
       // Tap Preset Avatar
-      await tester.tap(find.text('Choose Preset Avatar'));
+      await tester.tap(find.text('Preset Avatar'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Choose a Verified Avatar Preset'), findsOneWidget);
+      expect(find.text('Preset Avatars'), findsOneWidget);
 
       // Select 'Field Reporter' preset
       await tester.tap(find.text('Field Reporter'));

@@ -105,10 +105,11 @@ void main() {
 
     // Verify key sections are present
     expect(find.text('GroundTruth'), findsOneWidget);
-    expect(find.text('Your Selected Interests'), findsOneWidget);
-    expect(find.text('Profiles You Follow'), findsOneWidget);
-    expect(find.text('Trending Tags'), findsOneWidget);
-    expect(find.text('My Interests'), findsOneWidget);
+    expect(find.text('Interests'), findsOneWidget);
+    expect(find.text('Following'), findsOneWidget);
+    expect(find.text('Trending'), findsOneWidget);
+    expect(find.text('All'), findsOneWidget);
+    expect(find.text('Protests'), findsOneWidget);
 
     // Switch tabs
     await tester.tap(find.text('Following'));
@@ -117,7 +118,7 @@ void main() {
     await tester.tap(find.text('Trending'));
     await tester.pump(const Duration(milliseconds: 100));
 
-    await tester.tap(find.text('All Posts'));
+    await tester.tap(find.text('All'));
     await tester.pump(const Duration(milliseconds: 100));
 
     // Scroll down to test all posts render

@@ -1,10 +1,9 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 
-/// 2026 Liquid Glass Card
-/// Features Gaussian optical blur, translucent liquid gradient, specular edge highlights,
-/// and subtle ambient diffused glow.
+/// GroundTruth Minimal Surface Card
+/// Replaces noisy nested blur layers with crisp 1px hairline borders,
+/// tonal separation, and automatic Light/Dark theme adaptation.
 class GlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
@@ -28,9 +27,9 @@ class GlassCard extends StatelessWidget {
     this.margin,
     this.backgroundColor,
     this.borderColor,
-    this.borderRadius = 22,
+    this.borderRadius = 12,
     this.onTap,
-    this.blur = 16,
+    this.blur = 0,
     this.hasGlow = false,
     this.glowColor,
     this.gradient,
@@ -41,79 +40,58 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.gt;
+    final resolvedRadius = BorderRadius.circular(borderRadius);
     final effectiveBorder = customBorder ??
         Border.all(
-          color: borderColor ?? AppColors.liquidGlassBorderSubtle,
-          width: 0.9,
+          color: borderColor ?? palette.border,
+          width: 1,
         );
 
-    final effectiveGradient = gradient ??
-        (backgroundColor != null
-            ? null
-            : AppColors.liquidGlassGradient);
-
-    Widget cardBody = ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-        child: Container(
-          width: width,
-          height: height,
-          padding: padding ?? const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: backgroundColor ?? (effectiveGradient == null ? AppColors.liquidGlassFill : null),
-            gradient: effectiveGradient,
-            borderRadius: BorderRadius.circular(borderRadius),
-            border: effectiveBorder,
-          ),
-          child: child,
-        ),
-      ),
-    );
-
-    // Ambient diffused shadow (2026 floating glass aesthetic)
-    Widget positionedCard = Container(
-      margin: margin,
+    final container = Container(
+      width: width,
+      height: height,
+      margin: onTap == null ? margin : null,
+      padding: padding ?? const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(borderRadius),
-        boxShadow: [
-          BoxShadow(
-            color: glowColor ?? const Color(0x0A0F172A),
-            blurRadius: hasGlow ? 24 : 16,
-            spreadRadius: hasGlow ? 1 : 0,
-            offset: const Offset(0, 6),
-          ),
-          if (hasGlow)
-            BoxShadow(
-              color: (glowColor ?? AppColors.primaryNavy).withValues(alpha: 0.08),
-              blurRadius: 32,
-              offset: const Offset(0, 8),
-            ),
-        ],
+        color: gradient == null ? (backgroundColor ?? palette.surface) : null,
+        gradient: gradient,
+        borderRadius: resolvedRadius,
+        border: effectiveBorder,
+        boxShadow: hasGlow && !palette.isDark
+            ? [
+                BoxShadow(
+                  color: (glowColor ?? palette.ink).withValues(alpha: 0.05),
+                  blurRadius: 16,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : null,
       ),
-      child: cardBody,
+      child: child,
     );
 
     if (onTap != null) {
-      return Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(borderRadius),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(borderRadius),
-          splashColor: AppColors.primaryNavy.withValues(alpha: 0.06),
-          highlightColor: AppColors.primaryNavy.withValues(alpha: 0.03),
-          child: positionedCard,
+      return Padding(
+        padding: margin ?? EdgeInsets.zero,
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: resolvedRadius,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: resolvedRadius,
+            child: container,
+          ),
         ),
       );
     }
 
-    return positionedCard;
+    return container;
   }
 }
 
-/// 2026 Bento Card Component
-/// Modular asymmetric card with sharp geometric hierarchy, micro-labels, and crisp rounded corners.
+/// Modular BentoCard Component
+/// Crisp geometric hierarchy, optional micro-labels, hairline border, and Light/Dark parity.
 class BentoCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
@@ -132,7 +110,7 @@ class BentoCard extends StatelessWidget {
     this.padding,
     this.margin,
     this.backgroundColor,
-    this.borderRadius = 22,
+    this.borderRadius = 12,
     this.onTap,
     this.microLabel,
     this.microIcon,
@@ -142,6 +120,8 @@ class BentoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.gt;
+    final resolvedRadius = BorderRadius.circular(borderRadius);
     Widget content = child;
 
     if (microLabel != null) {
@@ -159,22 +139,22 @@ class BentoCard extends StatelessWidget {
                     Icon(
                       microIcon,
                       size: 13,
-                      color: accentColor ?? AppColors.primaryNavy,
+                      color: accentColor ?? palette.textSecondary,
                     ),
-                    const SizedBox(width: 5),
+                    const SizedBox(width: 6),
                   ],
                   Text(
                     microLabel!.toUpperCase(),
                     style: TextStyle(
-                      color: accentColor ?? AppColors.textMuted,
+                      color: accentColor ?? palette.textMuted,
                       fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.9,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.85,
                     ),
                   ),
                 ],
               ),
-              if (trailing != null) trailing!,
+              ?trailing,
             ],
           ),
           const SizedBox(height: 10),
@@ -183,30 +163,29 @@ class BentoCard extends StatelessWidget {
       );
     }
 
-    Widget container = Container(
-      margin: margin,
-      padding: padding ?? const EdgeInsets.all(18),
+    final container = Container(
+      margin: onTap == null ? margin : null,
+      padding: padding ?? const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: backgroundColor ?? AppColors.bentoSurface,
-        borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(color: AppColors.bentoBorder, width: 1),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x060F172A),
-            blurRadius: 14,
-            offset: Offset(0, 4),
-          ),
-        ],
+        color: backgroundColor ?? palette.surface,
+        borderRadius: resolvedRadius,
+        border: Border.all(color: palette.border, width: 1),
       ),
       child: content,
     );
 
     if (onTap != null) {
-      return InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(borderRadius),
-        splashColor: AppColors.primaryNavy.withValues(alpha: 0.04),
-        child: container,
+      return Padding(
+        padding: margin ?? EdgeInsets.zero,
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: resolvedRadius,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: resolvedRadius,
+            child: container,
+          ),
+        ),
       );
     }
 

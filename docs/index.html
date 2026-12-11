@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>GroundTruth — Report From Where You Stand. Read Eyewitness News.</title>
+  <meta name="description" content="GroundTruth turns anyone inside a live event into an on-site journalist—and lets readers everywhere read verified news written solely by eyewitnesses physically present at the scene. Download the Android APK.">
+  <link rel="canonical" href="https://mhdroshan.github.io/ground_truth/">
+
+  <!-- Open Graph / Social Previews -->
+  <meta property="og:site_name" content="GroundTruth">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://mhdroshan.github.io/ground_truth/">
+  <meta property="og:title" content="GroundTruth — Report From Where You Stand. Read Eyewitness News.">
+  <meta property="og:description" content="Follow events, not people. Report breaking events as a verified on-site journalist—or read news written solely by eyewitnesses physically standing there. Free Android APK v1.0.0.">
+  <meta property="og:image" content="https://mhdroshan.github.io/ground_truth/assets/og-image.png">
+  <meta property="og:image:secure_url" content="https://mhdroshan.github.io/ground_truth/assets/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="GroundTruth Android app preview showing on-site GPS verification and live eyewitness news consensus">
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://mhdroshan.github.io/ground_truth/">
+  <meta name="twitter:title" content="GroundTruth — Report From Where You Stand. Read Eyewitness News.">
+  <meta name="twitter:description" content="Become an on-site citizen journalist anywhere or read breaking news written exclusively by eyewitnesses physically at the scene. Download Android APK v1.0.0.">
+  <meta name="twitter:image" content="https://mhdroshan.github.io/ground_truth/assets/og-image.png">
+  <meta name="twitter:image:alt" content="GroundTruth Android app preview showing on-site GPS verification and live eyewitness news consensus">
+
+  <meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B0F14" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('gt-theme');
+        var theme = (saved === 'light' || saved === 'dark')
+          ? saved
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.setAttribute('content', theme);
+        document.documentElement.dataset.theme = theme;
+      } catch (err) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body id="top">
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <img src="assets/icon-192.png" width="32" height="32" alt="">
+        <span class="brand-name">GroundTruth</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <button
+          type="button"
+          class="nav-toggle"
+          id="nav-toggle"
+          popovertarget="site-menu"
+          aria-controls="site-menu"
+          aria-expanded="false"
+          aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+          <span class="nav-toggle-label">Menu</span>
+        </button>
+
+        <ul id="site-menu" popover="auto" class="nav-list">
+          <li><a href="#perspectives">Dual View</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#simulator">Live Zone</a></li>
+          <li><a href="#screens">Screens</a></li>
+          <li><a href="#download">Download</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label="Switch color theme"
+          aria-pressed="false">
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </span>
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </span>
+          <span class="theme-label" id="theme-label">Theme</span>
+        </button>
+
+        <a class="btn btn-primary btn-sm header-cta" href="downloads/groundtruth-v1.0.0.apk" download="GroundTruth-v1.0.0.apk">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Get APK</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Band 1: Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1 id="hero-title" class="hero-title hero-enter hero-enter-1">
+            Report from where you stand.<br>Read news from people actually there.
+          </h1>
+          <p class="hero-lead hero-enter hero-enter-2">
+            GroundTruth turns anyone inside a breaking event into a verified on-site journalist—while readers anywhere follow live dispatches written solely by eyewitnesses standing inside that location.
+          </p>
+          <div class="hero-actions hero-enter hero-enter-3">
+            <a class="btn btn-primary btn-lg" href="downloads/groundtruth-v1.0.0.apk" download="GroundTruth-v1.0.0.apk">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download Android APK</span>
+              <span class="btn-meta">54.5 MB</span>
+            </a>
+            <button
+              type="button"
+              class="btn btn-secondary btn-lg"
+              command="show-modal"
+              commandfor="verify-dialog"
+              data-open-dialog="verify-dialog">
+              <span>Inspect Checksum</span>
+            </button>
+          </div>
+          <p class="hero-spec hero-enter hero-enter-4">
+            <span class="mono">v1.0.0</span> · Android 7.0+ (API 24–36) · Free · No account needed to read
+          </p>
+        </div>
+
+        <div class="hero-stage hero-enter hero-enter-stage">
+          <div class="stage-backdrop" aria-hidden="true">
+            <svg class="radar-canvas" viewBox="0 0 520 520" fill="none">
+              <defs>
+                <radialGradient id="hero-zone-fill" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="var(--verified)" stop-opacity="0.16"></stop>
+                  <stop offset="70%" stop-color="var(--accent)" stop-opacity="0.06"></stop>
+                  <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"></stop>
+                </radialGradient>
+              </defs>
+              <circle cx="260" cy="260" r="248" stroke="var(--border)" stroke-dasharray="4 6"></circle>
+              <circle cx="260" cy="260" r="196" fill="url(#hero-zone-fill)" stroke="var(--border-strong)" stroke-width="1"></circle>
+              <circle cx="260" cy="260" r="142" stroke="var(--verified)" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="6 5"></circle>
+              <circle cx="260" cy="260" r="88" stroke="var(--border-strong)" stroke-width="1"></circle>
+              <line x1="260" y1="10" x2="260" y2="510" stroke="var(--border)" stroke-width="1"></line>
+              <line x1="10" y1="260" x2="510" y2="260" stroke="var(--border)" stroke-width="1"></line>
+              <path d="M52 178 Q 168 122, 260 154 T 462 184" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 4"></path>
+              <path d="M44 334 Q 186 382, 276 346 T 474 328" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 4"></path>
+              <circle class="stage-ping-ring" cx="260" cy="260" r="142" stroke="var(--verified)" stroke-width="1.5"></circle>
+              <g class="stage-pin-node">
+                <circle cx="212" cy="192" r="10" fill="var(--verified-soft)" stroke="var(--verified)" stroke-width="2"></circle>
+                <circle cx="212" cy="192" r="4" fill="var(--verified)"></circle>
+              </g>
+              <g class="stage-remote-node">
+                <circle cx="430" cy="108" r="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"></circle>
+                <path d="M420 118 Q 340 162, 276 232" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="4 4"></path>
+              </g>
+            </svg>
+          </div>
+
+          <div class="stage-frame">
+            <div class="perspective-switch" role="group" aria-label="Choose app perspective">
+              <button type="button" class="switch-pill is-active" data-perspective="journalist" aria-pressed="true">
+                <span class="status-dot status-dot-verified" aria-hidden="true"></span>
+                <span>Journalist View</span>
+              </button>
+              <button type="button" class="switch-pill" data-perspective="reader" aria-pressed="false">
+                <span class="status-dot status-dot-accent" aria-hidden="true"></span>
+                <span>Reader View</span>
+              </button>
+            </div>
+
+            <div class="handset-card" data-mode="journalist" id="hero-handset">
+              <div class="handset-topbar">
+                <span class="tag-pill mono">#MetroTransitClosure</span>
+                <span class="presence-chip" id="hero-presence-chip">Inside Zone · 0.2 km</span>
+              </div>
+
+              <!-- Journalist view body -->
+              <div class="handset-view handset-view-journalist is-visible" id="hero-view-journalist">
+                <div class="check-strip">
+                  <span class="check-badge">GPS 6 m</span>
+                  <span class="check-badge">Integrity Pass</span>
+                  <span class="check-badge">Ready 100%</span>
+                </div>
+                <div class="compose-box">
+                  <p class="compose-caption">Write first-hand report</p>
+                  <p class="compose-draft">
+                    Northbound rail concourse is clear; city shuttle buses are boarding directly outside Gate 4 every six minutes.
+                  </p>
+                  <div class="compose-tools">
+                    <span class="tool-chip">Photo</span>
+                    <span class="tool-chip">Video</span>
+                    <span class="tool-chip">Voice Note</span>
+                    <span class="tool-chip">Poll</span>
+                  </div>
+                </div>
+                <div class="handset-footer-row">
+                  <span class="muted-note">Identity: Shown or Anonymous</span>
+                  <span class="mock-publish-btn">Publish On-Site</span>
+                </div>
+              </div>
+
+              <!-- Reader view body -->
+              <div class="handset-view handset-view-reader" id="hero-view-reader" hidden>
+                <div class="check-strip">
+                  <span class="check-badge check-badge-accent">Remote Reader · 1,420 km</span>
+                  <span class="check-badge">14 On-Site Witnesses</span>
+                </div>
+                <article class="dispatch-card">
+                  <div class="dispatch-meta">
+                    <span class="author-tier">Gold Witness · Physically On-Site</span>
+                    <span class="consensus-badge">78% Verified</span>
+                  </div>
+                  <p class="dispatch-text">
+                    South concourse doors reopened three minutes ago. Transit staff are routing commuters down Platform B without delays.
+                  </p>
+                  <div class="consensus-meter" aria-hidden="true">
+                    <span class="consensus-fill" style="width: 78%;"></span>
+                  </div>
+                  <div class="dispatch-votes">
+                    <span>Verified (+20 XP)</span>
+                    <span>Disputed (2)</span>
+                  </div>
+                </article>
+                <p class="muted-note">Remote commentary blocked from publishing—readers see ground reports only.</p>
+              </div>
+            </div>
+
+            <div class="stage-caption mono" id="hero-stage-caption">
+              Geofence locked · Presence verified by GPS + hardware integrity
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 2: Dual-Perspective Marketing Showcase -->
+    <section class="section" id="perspectives" aria-labelledby="perspectives-title">
+      <div class="container">
+        <div class="section-intro reveal">
+          <h2 id="perspectives-title">Two perspectives. One physical truth rule.</h2>
+          <p>Most social feeds mix eyewitnesses with commentators five time zones away. GroundTruth separates reporting from reading at the hardware boundary.</p>
+        </div>
+
+        <div class="perspective-grid">
+          <article class="perspective-panel perspective-journalist reveal">
+            <div class="panel-graphic" aria-hidden="true">
+              <svg viewBox="0 0 440 180" fill="none">
+                <rect x="0.5" y="0.5" width="439" height="179" rx="14" fill="var(--surface-subtle)" stroke="var(--border)"></rect>
+                <circle cx="110" cy="90" r="68" fill="var(--verified-soft)" stroke="var(--verified)" stroke-opacity="0.45" stroke-dasharray="5 4"></circle>
+                <circle cx="110" cy="90" r="38" stroke="var(--verified)" stroke-opacity="0.6"></circle>
+                <circle cx="110" cy="90" r="10" fill="var(--verified)"></circle>
+                <path d="M126 90 H 204" stroke="var(--verified)" stroke-width="2" stroke-dasharray="4 4"></path>
+                <rect x="206" y="34" width="204" height="112" rx="12" fill="var(--surface)" stroke="var(--border-strong)"></rect>
+                <rect x="222" y="52" width="84" height="18" rx="9" fill="var(--verified-soft)"></rect>
+                <text x="234" y="65" fill="var(--verified)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">ON-SITE LOCK</text>
+                <rect x="222" y="82" width="170" height="8" rx="4" fill="var(--border-strong)"></rect>
+                <rect x="222" y="98" width="142" height="8" rx="4" fill="var(--border)"></rect>
+                <rect x="222" y="118" width="46" height="16" rx="6" fill="var(--surface-subtle)" stroke="var(--border)"></rect>
+                <rect x="274" y="118" width="46" height="16" rx="6" fill="var(--surface-subtle)" stroke="var(--border)"></rect>
+                <rect x="326" y="118" width="66" height="16" rx="6" fill="var(--verified)"></rect>
+              </svg>
+            </div>
+            <div class="panel-body">
+              <h3>Become an on-site journalist anywhere</h3>
+              <p>Anyone standing at a protest, storm, power outage, transit disruption, or neighborhood emergency can open GroundTruth and file first-hand coverage in under thirty seconds.</p>
+              <ul class="feature-list">
+                <li>Create new event tags via place search across City, State, or National radii</li>
+                <li>Publish live text, camera photos, video clips, voice notes, or ground polls</li>
+                <li>Toggle Anonymous Mode anytime—your verified location stands even when your name stays hidden</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="perspective-panel perspective-reader reveal">
+            <div class="panel-graphic" aria-hidden="true">
+              <svg viewBox="0 0 440 180" fill="none">
+                <rect x="0.5" y="0.5" width="439" height="179" rx="14" fill="var(--surface-subtle)" stroke="var(--border)"></rect>
+                <rect x="28" y="32" width="178" height="48" rx="10" fill="var(--surface)" stroke="var(--verified)" stroke-width="1.4"></rect>
+                <circle cx="46" cy="56" r="6" fill="var(--verified)"></circle>
+                <rect x="62" y="47" width="122" height="7" rx="3.5" fill="var(--text-primary)" fill-opacity="0.85"></rect>
+                <rect x="62" y="60" width="88" height="6" rx="3" fill="var(--border-strong)"></rect>
+
+                <rect x="28" y="96" width="178" height="48" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-dasharray="4 4" opacity="0.72"></rect>
+                <circle cx="46" cy="120" r="6" fill="var(--danger)" fill-opacity="0.75"></circle>
+                <rect x="62" y="111" width="106" height="7" rx="3.5" fill="var(--border-strong)"></rect>
+                <text x="62" y="131" fill="var(--danger)" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">OUTSIDE ZONE · BLOCKED</text>
+
+                <path d="M214 56 H 264" stroke="var(--accent)" stroke-width="2"></path>
+                <polygon points="264,51 273,56 264,61" fill="var(--accent)"></polygon>
+
+                <rect x="278" y="32" width="134" height="112" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.4"></rect>
+                <rect x="292" y="48" width="88" height="16" rx="8" fill="var(--accent-soft)"></rect>
+                <text x="301" y="59" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">VERIFIED FEED</text>
+                <rect x="292" y="76" width="104" height="8" rx="4" fill="var(--text-primary)" fill-opacity="0.82"></rect>
+                <rect x="292" y="91" width="90" height="7" rx="3.5" fill="var(--border-strong)"></rect>
+                <rect x="292" y="114" width="104" height="14" rx="7" fill="var(--verified-soft)"></rect>
+                <rect x="292" y="114" width="82" height="14" rx="7" fill="var(--verified)"></rect>
+              </svg>
+            </div>
+            <div class="panel-body">
+              <h3>Read accurate news from eyes on the scene</h3>
+              <p>Read breaking stories anywhere on Earth knowing every single update passed geofence and device verification before hitting your feed.</p>
+              <ul class="feature-list">
+                <li>Follow events by Interests, Following, Trending, or 7 live news categories</li>
+                <li>Filter updates by Photos, Videos, or Polls inside every event room</li>
+                <li>Trust scores rise when nearby witnesses verify accuracy (Verified vs. Disputed)</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 3: Pinned Sticky Scroll Storytelling -->
+    <section class="section section-surface" id="how-it-works" aria-labelledby="story-title">
+      <div class="container">
+        <div class="section-intro reveal">
+          <h2 id="story-title">How physical presence turns into trusted news</h2>
+          <p>Scroll through the three verification stages every GroundTruth report passes before reaching a reader's feed.</p>
+        </div>
+
+        <div class="story-layout">
+          <div class="story-sticky-col">
+            <div class="story-canvas" data-step="1" id="story-canvas">
+              <div class="story-canvas-header">
+                <span class="story-step-indicator mono" id="story-step-badge">Stage 1 of 3 · Perimeter Lock</span>
+                <span class="story-readiness mono" id="story-readiness-label">Zone 1.5 km</span>
+              </div>
+
+              <svg class="story-svg" viewBox="0 0 540 380" fill="none" role="img" aria-labelledby="story-svg-title">
+                <title id="story-svg-title">Interactive diagram of geofence check, hardware integrity pipeline, and verified reader broadcast</title>
+                <!-- Subtle tactical grid -->
+                <g opacity="0.45" stroke="var(--border)">
+                  <line x1="0" y1="95" x2="540" y2="95"></line>
+                  <line x1="0" y1="190" x2="540" y2="190"></line>
+                  <line x1="0" y1="285" x2="540" y2="285"></line>
+                  <line x1="135" y1="0" x2="135" y2="380"></line>
+                  <line x1="270" y1="0" x2="270" y2="380"></line>
+                  <line x1="405" y1="0" x2="405" y2="380"></line>
+                </g>
+
+                <!-- Step 1 Layer: Geofence Ring & Coordinates -->
+                <g class="story-layer story-layer-1">
+                  <circle cx="270" cy="190" r="144" fill="var(--verified-soft)" fill-opacity="0.7" stroke="var(--verified)" stroke-width="2" stroke-dasharray="7 5"></circle>
+                  <circle cx="270" cy="190" r="92" stroke="var(--verified)" stroke-opacity="0.45"></circle>
+                  <circle cx="270" cy="190" r="8" fill="var(--accent)"></circle>
+                  <line x1="270" y1="190" x2="206" y2="134" stroke="var(--verified)" stroke-width="2"></line>
+                  <circle cx="206" cy="134" r="14" fill="var(--verified-soft)" stroke="var(--verified)" stroke-width="2.2"></circle>
+                  <circle cx="206" cy="134" r="5" fill="var(--verified)"></circle>
+                  <rect x="294" y="84" width="166" height="54" rx="10" fill="var(--surface)" stroke="var(--border-strong)"></rect>
+                  <text x="310" y="106" fill="var(--text-primary)" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">Ray-Cast Polygon</text>
+                  <text x="310" y="124" fill="var(--verified)" font-family="JetBrains Mono, monospace" font-size="11">Haversine: 0.42 km IN</text>
+                </g>
+
+                <!-- Step 2 Layer: 4-Gate Pipeline -->
+                <g class="story-layer story-layer-2">
+                  <path class="pipeline-track" d="M88 122 H 452" stroke="var(--border-strong)" stroke-width="3"></path>
+                  <path class="pipeline-fill" d="M88 122 H 452" stroke="var(--verified)" stroke-width="3"></path>
+                  <g transform="translate(64, 98)">
+                    <rect width="92" height="84" rx="12" fill="var(--surface)" stroke="var(--verified)" stroke-width="1.8"></rect>
+                    <circle cx="46" cy="24" r="12" fill="var(--verified-soft)"></circle>
+                    <path d="M40 24l4 4 8-8" stroke="var(--verified)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <text x="46" y="54" text-anchor="middle" fill="var(--text-primary)" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">GPS Signal</text>
+                    <text x="46" y="70" text-anchor="middle" fill="var(--verified)" font-family="JetBrains Mono, monospace" font-size="10">6m Lock</text>
+                  </g>
+                  <g transform="translate(172, 98)">
+                    <rect width="92" height="84" rx="12" fill="var(--surface)" stroke="var(--verified)" stroke-width="1.8"></rect>
+                    <circle cx="46" cy="24" r="12" fill="var(--verified-soft)"></circle>
+                    <path d="M40 24l4 4 8-8" stroke="var(--verified)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <text x="46" y="54" text-anchor="middle" fill="var(--text-primary)" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">Device Check</text>
+                    <text x="46" y="70" text-anchor="middle" fill="var(--verified)" font-family="JetBrains Mono, monospace" font-size="10">Attested</text>
+                  </g>
+                  <g transform="translate(280, 98)">
+                    <rect width="92" height="84" rx="12" fill="var(--surface)" stroke="var(--verified)" stroke-width="1.8"></rect>
+                    <circle cx="46" cy="24" r="12" fill="var(--verified-soft)"></circle>
+                    <path d="M40 24l4 4 8-8" stroke="var(--verified)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <text x="46" y="54" text-anchor="middle" fill="var(--text-primary)" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">Inside Zone</text>
+                    <text x="46" y="70" text-anchor="middle" fill="var(--verified)" font-family="JetBrains Mono, monospace" font-size="10">0.42 km</text>
+                  </g>
+                  <g transform="translate(388, 98)">
+                    <rect width="92" height="84" rx="12" fill="var(--surface)" stroke="var(--verified)" stroke-width="1.8"></rect>
+                    <circle cx="46" cy="24" r="12" fill="var(--verified)"></circle>
+                    <path d="M40 24l4 4 8-8" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <text x="46" y="54" text-anchor="middle" fill="var(--text-primary)" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">Ready</text>
+                    <text x="46" y="70" text-anchor="middle" fill="var(--verified)" font-family="JetBrains Mono, monospace" font-size="10">100%</text>
+                  </g>
+                  <rect x="64" y="216" width="416" height="68" rx="12" fill="var(--surface)" stroke="var(--border-strong)"></rect>
+                  <text x="84" y="242" fill="var(--text-primary)" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">Location Readiness</text>
+                  <text x="460" y="242" text-anchor="end" fill="var(--verified)" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600">100%</text>
+                  <rect x="84" y="256" width="376" height="10" rx="5" fill="var(--surface-subtle)"></rect>
+                  <rect class="readiness-bar-fill" x="84" y="256" width="376" height="10" rx="5" fill="var(--verified)"></rect>
+                </g>
+
+                <!-- Step 3 Layer: Eyewitness Broadcast & Consensus -->
+                <g class="story-layer story-layer-3">
+                  <rect x="46" y="58" width="212" height="264" rx="14" fill="var(--surface)" stroke="var(--verified)" stroke-width="1.8"></rect>
+                  <text x="66" y="88" fill="var(--verified)" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">PUBLISHED FROM SCENE</text>
+                  <rect x="66" y="106" width="172" height="10" rx="5" fill="var(--text-primary)" fill-opacity="0.85"></rect>
+                  <rect x="66" y="124" width="144" height="8" rx="4" fill="var(--border-strong)"></rect>
+                  <rect x="66" y="150" width="172" height="78" rx="10" fill="var(--surface-subtle)" stroke="var(--border)"></rect>
+                  <circle cx="96" cy="189" r="14" fill="var(--verified-soft)"></circle>
+                  <circle cx="96" cy="189" r="5" fill="var(--verified)"></circle>
+                  <rect x="122" y="177" width="96" height="8" rx="4" fill="var(--border-strong)"></rect>
+                  <rect x="122" y="193" width="70" height="7" rx="3.5" fill="var(--border)"></rect>
+                  <rect x="66" y="250" width="82" height="28" rx="8" fill="var(--verified-soft)"></rect>
+                  <text x="107" y="268" text-anchor="middle" fill="var(--verified)" font-family="Inter, sans-serif" font-size="11" font-weight="600">Verified</text>
+                  <rect x="156" y="250" width="82" height="28" rx="8" fill="var(--surface-subtle)" stroke="var(--border)"></rect>
+                  <text x="197" y="268" text-anchor="middle" fill="var(--text-secondary)" font-family="Inter, sans-serif" font-size="11" font-weight="600">Disputed</text>
+
+                  <path d="M266 130 Q 304 130, 326 106" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 4"></path>
+                  <path d="M266 190 H 326" stroke="var(--accent)" stroke-width="2"></path>
+                  <path d="M266 250 Q 304 250, 326 274" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 4"></path>
+
+                  <rect x="334" y="68" width="162" height="72" rx="12" fill="var(--surface)" stroke="var(--accent)"></rect>
+                  <text x="352" y="96" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">READER · TOKYO</text>
+                  <rect x="352" y="108" width="122" height="8" rx="4" fill="var(--border-strong)"></rect>
+
+                  <rect x="334" y="156" width="162" height="72" rx="12" fill="var(--surface)" stroke="var(--accent)"></rect>
+                  <text x="352" y="184" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">READER · LONDON</text>
+                  <rect x="352" y="196" width="122" height="8" rx="4" fill="var(--border-strong)"></rect>
+
+                  <rect x="334" y="244" width="162" height="72" rx="12" fill="var(--surface)" stroke="var(--accent)"></rect>
+                  <text x="352" y="272" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">READER · NEW YORK</text>
+                  <rect x="352" y="284" width="122" height="8" rx="4" fill="var(--border-strong)"></rect>
+                </g>
+              </svg>
+
+              <div class="story-step-tabs" role="tablist" aria-label="Jump to verification stage">
+                <button type="button" class="story-tab is-active" role="tab" aria-selected="true" data-story-jump="1">1. Geofence Lock</button>
+                <button type="button" class="story-tab" role="tab" aria-selected="false" data-story-jump="2">2. Hardware Check</button>
+                <button type="button" class="story-tab" role="tab" aria-selected="false" data-story-jump="3">3. Global Reader Feed</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="story-chapters">
+            <article class="story-chapter is-active" data-story-step="1">
+              <h3>Step inside an active zone—or anchor a new event tag</h3>
+              <p>Every story lives inside a geographic boundary mapped in kilometers or miles. Step inside an active perimeter—or place a new tag using Google Places autocomplete across City Wide (0.5–30 km), State Wide (10–350 km), or Nation Wide (50–3,000 km) scopes.</p>
+              <p class="chapter-detail mono">Haversine spherical distance + ray-casting point-in-polygon check</p>
+            </article>
+
+            <article class="story-chapter" data-story-step="2">
+              <h3>Pass the four-part device &amp; location gate in seconds</h3>
+              <p>Before the composer opens, GroundTruth validates live GPS signal accuracy, Google Play Integrity (or Apple DeviceCheck), anti-mock sensor integrity, and containment inside the tag radius.</p>
+              <p class="chapter-detail mono">4/4 checks complete -> Location Readiness 100%</p>
+            </article>
+
+            <article class="story-chapter" data-story-step="3">
+              <h3>Eyewitness updates ship to readers and earn consensus</h3>
+              <p>Updates arrive stamped with on-site proof. Nearby reporters corroborate with Verified or Disputed votes (+20 XP) and answer field polls (+15 XP), earning trust ranks from Bronze to Diamond while readers everywhere see the consensus ratio.</p>
+              <p class="chapter-detail mono">Trust Tiers: Bronze -> Silver -> Gold -> Diamond</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 4: Interactive Geofence & Dispatch Simulator -->
+    <section class="section" id="simulator" aria-labelledby="sim-title">
+      <div class="container">
+        <div class="section-intro reveal">
+          <h2 id="sim-title">Test the perimeter rule yourself</h2>
+          <p>Drag your virtual phone closer or farther from <span class="mono">#RiverfrontFlooding</span> (2.0 km zone). Watch publishing lock remotely while reading and consensus stay live.</p>
+        </div>
+
+        <div class="sim-shell reveal">
+          <div class="sim-controls">
+            <div class="sim-radar-box">
+              <svg class="sim-radar-svg" viewBox="0 0 320 220" fill="none" aria-hidden="true">
+                <rect x="0.5" y="0.5" width="319" height="219" rx="14" fill="var(--surface-subtle)" stroke="var(--border)"></rect>
+                <circle cx="110" cy="110" r="78" fill="var(--verified-soft)" fill-opacity="0.7" stroke="var(--verified)" stroke-width="1.6" stroke-dasharray="5 4" id="sim-zone-ring"></circle>
+                <circle cx="110" cy="110" r="6" fill="var(--accent)"></circle>
+                <line x1="110" y1="110" x2="128" y2="110" stroke="var(--verified)" stroke-width="1.8" id="sim-distance-line"></line>
+                <g id="sim-phone-pin" transform="translate(128, 110)">
+                  <circle cx="0" cy="0" r="11" fill="var(--surface)" stroke="var(--verified)" stroke-width="2.2" id="sim-pin-ring"></circle>
+                  <circle cx="0" cy="0" r="4.5" fill="var(--verified)" id="sim-pin-dot"></circle>
+                </g>
+                <text x="110" y="202" text-anchor="middle" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="10.5">Zone Radius: 2.0 km</text>
+              </svg>
+            </div>
+
+            <div class="sim-slider-block">
+              <div class="sim-label-row">
+                <label for="distance-slider" class="sim-label">Distance from event pin</label>
+                <output for="distance-slider" id="sim-distance-output" class="mono sim-output">0.4 km</output>
+              </div>
+              <input
+                type="range"
+                id="distance-slider"
+                min="0.1"
+                max="15.0"
+                step="0.1"
+                value="0.4"
+                class="sim-range">
+              <div class="sim-presets" role="group" aria-label="Preset distances">
+                <button type="button" class="preset-btn is-active" data-distance="0.4">On-Site (0.4 km)</button>
+                <button type="button" class="preset-btn" data-distance="1.8">Edge (1.8 km)</button>
+                <button type="button" class="preset-btn" data-distance="12.0">Remote (12.0 km)</button>
+              </div>
+            </div>
+
+            <dl class="sim-gates" aria-live="polite">
+              <div class="sim-gate">
+                <dt>GPS Accuracy</dt>
+                <dd class="mono gate-ok" id="gate-gps">Locked (6 m)</dd>
+              </div>
+              <div class="sim-gate">
+                <dt>Device Integrity</dt>
+                <dd class="mono gate-ok" id="gate-device">Verified</dd>
+              </div>
+              <div class="sim-gate">
+                <dt>Zone Perimeter</dt>
+                <dd class="mono gate-ok" id="gate-zone">Inside (0.4 km)</dd>
+              </div>
+              <div class="sim-gate">
+                <dt>Reporter Access</dt>
+                <dd class="mono gate-ok" id="gate-access">Read + Publish</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="sim-workbench">
+            <div class="sim-compose-panel" id="sim-compose-panel">
+              <div class="sim-panel-head">
+                <h4>On-Site Journalist Composer</h4>
+                <span class="sim-badge sim-badge-ok" id="sim-mode-badge">Publishing Unlocked</span>
+              </div>
+              <label class="sr-only" for="sim-post-input">Write a field update for Riverfront Flooding</label>
+              <textarea
+                id="sim-post-input"
+                rows="2"
+                maxlength="160">Water reached the lower boardwalk steps on East 3rd; city barriers are now blocking vehicle access.</textarea>
+              <div class="sim-compose-actions">
+                <span class="sim-hint" id="sim-lock-message">Verified inside 2.0 km perimeter — ready to publish.</span>
+                <button type="button" class="btn btn-primary btn-sm" id="sim-publish-btn">Publish Report</button>
+              </div>
+            </div>
+
+            <div class="sim-feed-panel">
+              <div class="sim-panel-head">
+                <h4>Reader Feed &amp; Witness Consensus</h4>
+                <span class="mono sim-feed-count" id="sim-feed-count">2 verified reports</span>
+              </div>
+              <div class="sim-feed-list" id="sim-feed-list" aria-live="polite">
+                <article class="sim-post">
+                  <div class="sim-post-top">
+                    <span class="author-tier">Gold Witness · 0.3 km on-site</span>
+                    <span class="mono sim-post-score" data-score="14">14 Verified</span>
+                  </div>
+                  <p>Storm drains near Oak Bridge are clearing slowly; pedestrian footbridge remains open and well lit.</p>
+                  <div class="sim-post-actions">
+                    <button type="button" class="vote-chip is-voted" data-vote="verify" aria-pressed="true">Verified (+20 XP)</button>
+                    <button type="button" class="vote-chip" data-vote="dispute" aria-pressed="false">Disputed</button>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 5: Real App Preview + Technical Architecture -->
+    <section class="section section-surface" id="screens" aria-labelledby="screens-title">
+      <div class="container">
+        <div class="section-intro reveal">
+          <h2 id="screens-title">Inside the GroundTruth Android app</h2>
+          <p>Built in Flutter around four focused tabs—calm typography for rapid reading and clear location indicators in sunlight or low light.</p>
+        </div>
+
+        <div class="app-showcase reveal">
+          <div class="app-tablist" role="tablist" aria-label="GroundTruth app screens">
+            <button type="button" class="app-tab is-active" role="tab" id="tab-home" aria-selected="true" aria-controls="panel-home" tabindex="0">Home Feed</button>
+            <button type="button" class="app-tab" role="tab" id="tab-discover" aria-selected="false" aria-controls="panel-discover" tabindex="-1">Discover Map</button>
+            <button type="button" class="app-tab" role="tab" id="tab-write" aria-selected="false" aria-controls="panel-write" tabindex="-1">Write &amp; Check</button>
+            <button type="button" class="app-tab" role="tab" id="tab-profile" aria-selected="false" aria-controls="panel-profile" tabindex="-1">Trust Profile</button>
+          </div>
+
+          <div class="app-panels">
+            <!-- Panel 1: Home -->
+            <div class="app-panel is-active" role="tabpanel" id="panel-home" aria-labelledby="tab-home">
+              <div class="panel-phone-col">
+                <div class="app-mockup">
+                  <div class="mockup-bar">
+                    <span class="mockup-title">GroundTruth</span>
+                    <span class="mockup-pill mono">Map · Alerts</span>
+                  </div>
+                  <div class="mockup-live-strip">
+                    <span class="status-dot status-dot-verified" aria-hidden="true"></span>
+                    <span>You are inside #HarborDistrictWind</span>
+                  </div>
+                  <div class="mockup-tabs-row">
+                    <span class="m-tab m-tab-active">Interests</span>
+                    <span class="m-tab">Following</span>
+                    <span class="m-tab">Trending</span>
+                    <span class="m-tab">All</span>
+                  </div>
+                  <div class="mockup-post">
+                    <div class="mockup-post-head">
+                      <strong>#HarborDistrictWind</strong>
+                      <span class="verified-text">91% Verified</span>
+                    </div>
+                    <p>Ferry Terminal B departures suspended until sustained gusts drop below 45 kt. Crew redirecting foot passengers indoors.</p>
+                  </div>
+                  <div class="mockup-chips">
+                    <span>Protests</span>
+                    <span>Disasters</span>
+                    <span>Weather</span>
+                    <span>Breaking</span>
+                  </div>
+                </div>
+              </div>
+              <div class="panel-copy-col">
+                <h3>Read live events through Interests, Following, or Trending</h3>
+                <p>The home feed highlights events you are physically standing inside via the live zone banner at the top, while letting readers filter breaking stories across seven topic categories.</p>
+                <ul class="feature-list">
+                  <li>Live On-Site banner surfaces nearby zones ready for instant reporting</li>
+                  <li>Filter dispatches by All, Photos, Videos, or Ground Polls inside any tag</li>
+                  <li>Vote Verified or Disputed (+20 XP) and participate in eyewitness polls (+15 XP)</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Panel 2: Discover Map -->
+            <div class="app-panel" role="tabpanel" id="panel-discover" aria-labelledby="tab-discover" hidden>
+              <div class="panel-phone-col">
+                <div class="app-mockup">
+                  <div class="mockup-bar">
+                    <span class="mockup-title">Discover Zones</span>
+                    <span class="mockup-pill mono">4 Layers</span>
+                  </div>
+                  <div class="mockup-map-canvas" aria-hidden="true">
+                    <svg viewBox="0 0 280 156" fill="none">
+                      <rect width="280" height="156" rx="10" fill="var(--surface-subtle)" stroke="var(--border)"></rect>
+                      <circle cx="96" cy="78" r="46" fill="var(--verified-soft)" fill-opacity="0.7" stroke="var(--verified)" stroke-dasharray="4 4"></circle>
+                      <circle cx="96" cy="78" r="7" fill="var(--verified)"></circle>
+                      <circle cx="206" cy="56" r="28" fill="var(--accent-soft)" stroke="var(--accent)" stroke-dasharray="3 3"></circle>
+                      <circle cx="206" cy="56" r="5" fill="var(--accent)"></circle>
+                    </svg>
+                  </div>
+                  <div class="mockup-post">
+                    <div class="mockup-post-head">
+                      <strong>Layer: Google Terrain + OSM</strong>
+                      <span class="risk-pill">HIGH</span>
+                    </div>
+                    <p>Sort zones by Trending, Discussed, or Top Rated. Inspect exact geofence radii worldwide before opening an event room.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="panel-copy-col">
+                <h3>Explore active zones across four map tile layers</h3>
+                <p>Switch seamlessly between Google Maps, Google Satellite, Google Terrain, and OpenStreetMap to inspect active geofences and risk ratings worldwide.</p>
+                <ul class="feature-list">
+                  <li>Pulsing geofence boundaries show exact reporting perimeters</li>
+                  <li>Risk indicator badges mark Critical, High, Moderate, and Low events</li>
+                  <li>Search tags or people and sort rooms by Trending, Discussed, or Top Rated</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Panel 3: Write & Check -->
+            <div class="app-panel" role="tabpanel" id="panel-write" aria-labelledby="tab-write" hidden>
+              <div class="panel-phone-col">
+                <div class="app-mockup">
+                  <div class="mockup-bar">
+                    <span class="mockup-title">Location Check</span>
+                    <span class="mockup-pill verified-pill mono">100%</span>
+                  </div>
+                  <div class="mockup-check-list">
+                    <div class="m-check-row"><span>GPS Signal</span><span class="verified-text mono">6 m</span></div>
+                    <div class="m-check-row"><span>Device Integrity</span><span class="verified-text mono">Passed</span></div>
+                    <div class="m-check-row"><span>Zone Perimeter</span><span class="verified-text mono">Inside</span></div>
+                    <div class="m-check-row"><span>Ready to Post</span><span class="verified-text mono">Active</span></div>
+                  </div>
+                  <div class="mockup-post">
+                    <div class="mockup-post-head">
+                      <strong>Create Tag Scope</strong>
+                      <span class="mono">km / mi</span>
+                    </div>
+                    <p>City Wide (0.5–30 km) · State Wide (10–350 km) · Nation Wide (50–3,000 km)</p>
+                  </div>
+                </div>
+              </div>
+              <div class="panel-copy-col">
+                <h3>Verify device + GPS once, then publish in one tap</h3>
+                <p>Opening the Write tab sorts nearest zones first and displays a live green on-site dot when you stand inside a boundary. Anchor new events anywhere with live map preview.</p>
+                <ul class="feature-list">
+                  <li>Real-time Location Readiness progress bar confirms every sensor check</li>
+                  <li>Choose City, State, or National perimeter radius during tag creation</li>
+                  <li>Capture camera photos, video, voice notes, text, or launch ground polls</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Panel 4: Profile -->
+            <div class="app-panel" role="tabpanel" id="panel-profile" aria-labelledby="tab-profile" hidden>
+              <div class="panel-phone-col">
+                <div class="app-mockup">
+                  <div class="mockup-bar">
+                    <span class="mockup-title">Witness Profile</span>
+                    <span class="mockup-pill mono">Gold Tier</span>
+                  </div>
+                  <div class="mockup-metrics-row">
+                    <div><span class="mono m-num">94%</span><span class="m-lbl">Trust Score</span></div>
+                    <div><span class="mono m-num">1,280</span><span class="m-lbl">XP Earned</span></div>
+                    <div><span class="mono m-num">4</span><span class="m-lbl">Badge Tiers</span></div>
+                  </div>
+                  <div class="mockup-post">
+                    <div class="mockup-post-head">
+                      <strong>Privacy &amp; Display</strong>
+                      <span class="verified-text">Anon Ready</span>
+                    </div>
+                    <p>System, Light, and Dark appearance modes plus one-tap Anonymous toggle for sensitive on-site coverage.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="panel-copy-col">
+                <h3>Build measurable witness credibility over time</h3>
+                <p>Accurate dispatches and community verification votes earn XP across Bronze, Silver, Gold, and Diamond badges—giving readers clear context on every reporter's track record.</p>
+                <ul class="feature-list">
+                  <li>Tracks Trust Score, on-site reports, and verification vote history</li>
+                  <li>Toggle Anonymous Identity whenever reporting sensitive local developments</li>
+                  <li>Configure push alerts for followed tags and System/Light/Dark appearance</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="architecture-grid reveal">
+          <article class="arch-tile">
+            <svg class="arch-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <h3>Hardware Attestation</h3>
+            <p>Uses Google Play Integrity and Apple DeviceCheck alongside anti-mock location checks to block spoofed GPS tools and emulators.</p>
+          </article>
+
+          <article class="arch-tile">
+            <svg class="arch-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+            </svg>
+            <h3>Ray-Cast &amp; Haversine</h3>
+            <p>Validates coordinates mathematically against both circular radii and multi-point polygon event zones before any post is accepted.</p>
+          </article>
+
+          <article class="arch-tile">
+            <svg class="arch-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+            <h3>Protected Identity Option</h3>
+            <p>Flip Anonymous Mode on for sensitive eyewitness coverage while retaining cryptographic verification that you are physically inside the event.</p>
+          </article>
+
+          <article class="arch-tile">
+            <svg class="arch-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <path d="M7 15h4M7 11h10M7 8h6"></path>
+            </svg>
+            <h3>Multi-Format Dispatches</h3>
+            <p>Combine urgent text updates, camera photos, captured videos, recorded audio notes, and structured eyewitness polls in one unified feed.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 6: Direct APK Download Hub & Install Guide -->
+    <section class="section" id="download" aria-labelledby="download-title">
+      <div class="container">
+        <div class="section-intro reveal">
+          <h2 id="download-title">Download GroundTruth for Android</h2>
+          <p>Install the signed Android release directly from this page. Reading verified reports works immediately from anywhere; location unlocks reporting on scene.</p>
+        </div>
+
+        <div class="download-hub reveal">
+          <div class="download-card">
+            <div class="download-head">
+              <img src="assets/icon-192.png" width="48" height="48" alt="" class="download-app-icon">
+              <div>
+                <h3 class="download-app-name">GroundTruth Release APK</h3>
+                <p class="download-app-sub mono">v1.0.0 (Build 1) · 54.5 MB · Signed Android Package</p>
+              </div>
+            </div>
+
+            <dl class="spec-list">
+              <div class="spec-row">
+                <dt>Package ID</dt>
+                <dd class="mono">com.groundtruth.groundtruth</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Android Compatibility</dt>
+                <dd class="mono">Android 7.0+ (API 24 – API 36)</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Exact Size</dt>
+                <dd class="mono">57,138,961 bytes (54.5 MB)</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Supported ABIs</dt>
+                <dd class="mono">arm64-v8a · armeabi-v7a · x86_64</dd>
+              </div>
+              <div class="spec-row">
+                <dt>SHA-256 Digest</dt>
+                <dd class="mono spec-hash" title="8cb53975769708445ca7a218282b43d88f0bf9be2574482de89c01d163ce5373">8cb539757697...63ce5373</dd>
+              </div>
+            </dl>
+
+            <div class="download-actions">
+              <a class="btn btn-primary btn-lg download-primary" href="downloads/groundtruth-v1.0.0.apk" download="GroundTruth-v1.0.0.apk">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Download APK (54.5 MB)</span>
+              </a>
+              <div class="download-secondary-row">
+                <button type="button" class="btn btn-secondary" id="copy-hash-btn">Copy SHA-256</button>
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  command="show-modal"
+                  commandfor="verify-dialog"
+                  data-open-dialog="verify-dialog">
+                  Checksum &amp; Permissions
+                </button>
+              </div>
+              <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="install-card">
+            <h3>How to install on Android</h3>
+            <p class="install-intro">Sideloading takes under a minute on any Android 7.0 or newer phone:</p>
+            <ol class="install-steps">
+              <li>
+                <span class="step-num mono" aria-hidden="true">1</span>
+                <div>
+                  <strong>Save the APK file</strong>
+                  <p>Tap <em>Download APK (54.5 MB)</em> to store <span class="mono">GroundTruth-v1.0.0.apk</span> in your Downloads folder, then open the notification.</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num mono" aria-hidden="true">2</span>
+                <div>
+                  <strong>Permit browser app installs</strong>
+                  <p>When Android prompts, tap Settings, enable <em>Allow from this source</em> for your browser, return, and tap Install.</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num mono" aria-hidden="true">3</span>
+                <div>
+                  <strong>Read immediately—allow GPS when on scene</strong>
+                  <p>Browse live news zones right away. Grant Fine Location only when you want to verify presence and report an event around you.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- FAQ Accordion -->
+        <div class="faq-block reveal" id="faq">
+          <div class="faq-intro">
+            <h3 class="faq-heading">Common questions</h3>
+            <p class="faq-sub">Direct answers about physical zone verification, reading remotely, and installing the APK.</p>
+          </div>
+          <div class="faq-list">
+            <details name="faq">
+              <summary>How does GroundTruth stop people from faking eyewitness reports remotely?</summary>
+              <div class="faq-body">
+                <p>Posting requires passing four synchronized checks: active fine GPS lock, Google Play Integrity (or Apple DeviceCheck) hardware attestation, anti-spoofing mock-location inspection, and geometric verification inside the event perimeter using Haversine and ray-casting polygon math.</p>
+              </div>
+            </details>
+
+            <details name="faq">
+              <summary>Can I use GroundTruth strictly as a reader without reporting?</summary>
+              <div class="faq-body">
+                <p>Yes. Readers anywhere in the world can browse trending zones, explore the multi-layer radar map, follow specific event tags, read eyewitness posts, and filter by photos, videos, or polls without standing inside a zone.</p>
+              </div>
+            </details>
+
+            <details name="faq">
+              <summary>Which Android permissions does the app request?</summary>
+              <div class="faq-body">
+                <p>The release manifest declares precise and coarse location (to confirm event zone entry when reporting), camera and media read access (to attach evidence photos or video clips), and internet access (to fetch and publish live dispatches). Inspect all declared permissions anytime via Checksum &amp; Permissions.</p>
+              </div>
+            </details>
+
+            <details name="faq">
+              <summary>Can I report sensitive events without publishing my name?</summary>
+              <div class="faq-body">
+                <p>Yes. Toggle Anonymous Mode before publishing or inside your profile settings. Your dispatch still displays verified on-site status so readers know it came from someone physically there while hiding your identity.</p>
+              </div>
+            </details>
+
+            <details name="faq">
+              <summary>How can I verify the downloaded APK hasn't been modified?</summary>
+              <div class="faq-body">
+                <p>Run <span class="mono">sha256sum GroundTruth-v1.0.0.apk</span> (or <span class="mono">shasum -a 256</span> on macOS) and confirm the output matches the published digest <span class="mono">8cb53975769708445ca7a218282b43d88f0bf9be2574482de89c01d163ce5373</span> inside the verification modal.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/icon-192.png" width="24" height="24" alt="">
+        <span>GroundTruth · Follow events, not people.</span>
+      </div>
+      <div class="footer-links">
+        <a href="#perspectives">Dual View</a>
+        <a href="#how-it-works">Verification</a>
+        <a href="#simulator">Live Zone</a>
+        <a href="#screens">Screens</a>
+        <a href="downloads/groundtruth-v1.0.0.apk" download="GroundTruth-v1.0.0.apk">APK v1.0.0</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Verification & Permissions Modal -->
+  <dialog id="verify-dialog" class="gt-dialog" closedby="any" aria-labelledby="verify-dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <h2 id="verify-dialog-title">APK Checksum &amp; Manifest Permissions</h2>
+        <button
+          type="button"
+          class="dialog-close"
+          id="close-verify-dialog"
+          command="close"
+          commandfor="verify-dialog"
+          data-close-dialog="verify-dialog"
+          aria-label="Close verification dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="dialog-body">
+        <p>Verify that <span class="mono">GroundTruth-v1.0.0.apk</span> matches the exact SHA-256 hash generated from the release build before installing.</p>
+
+        <div class="hash-box">
+          <span class="hash-label">SHA-256 Digest</span>
+          <code class="hash-value" id="modal-hash-value">8cb53975769708445ca7a218282b43d88f0bf9be2574482de89c01d163ce5373</code>
+        </div>
+
+        <div class="command-box">
+          <span class="hash-label">Terminal Verification</span>
+          <pre class="mono">sha256sum GroundTruth-v1.0.0.apk</pre>
+        </div>
+
+        <div class="permissions-block">
+          <h3>Declared AndroidManifest Permissions</h3>
+          <ul class="perm-list mono">
+            <li>ACCESS_FINE_LOCATION / ACCESS_COARSE_LOCATION</li>
+            <li>CAMERA / READ_MEDIA_IMAGES / READ_MEDIA_VIDEO</li>
+            <li>INTERNET / ACCESS_NETWORK_STATE</li>
+            <li>READ_EXTERNAL_STORAGE / WRITE_EXTERNAL_STORAGE (legacy SDK &le; 32)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-secondary" id="modal-copy-hash">Copy SHA-256</button>
+        <a class="btn btn-primary" href="downloads/groundtruth-v1.0.0.apk" download="GroundTruth-v1.0.0.apk">Download APK</a>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

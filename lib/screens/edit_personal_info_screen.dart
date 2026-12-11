@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_state.dart';
@@ -6,7 +5,7 @@ import '../providers/location_service.dart';
 import '../services/file_picker_helper.dart';
 import '../theme/app_colors.dart';
 import '../widgets/common/safe_image.dart';
-import '../widgets/common/glass_card.dart';
+import '../widgets/common/minimal_widgets.dart';
 
 class EditPersonalInfoScreen extends StatefulWidget {
   const EditPersonalInfoScreen({super.key});
@@ -29,39 +28,46 @@ class _EditPersonalInfoScreenState extends State<EditPersonalInfoScreen> {
   bool _isSaving = false;
   bool _hasPhotoChanged = false;
 
-  // Preset avatar choices for reporters & eyewitnesses
   static const List<Map<String, String>> _presetAvatars = [
     {
       'name': 'Eyewitness 1',
-      'url': 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&auto=format&fit=crop&q=80',
+      'url':
+          'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&auto=format&fit=crop&q=80',
     },
     {
       'name': 'Eyewitness 2',
-      'url': 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
+      'url':
+          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
     },
     {
       'name': 'Field Reporter',
-      'url': 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80',
+      'url':
+          'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80',
     },
     {
       'name': 'Investigative',
-      'url': 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&auto=format&fit=crop&q=80',
+      'url':
+          'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&auto=format&fit=crop&q=80',
     },
     {
       'name': 'Emergency Lead',
-      'url': 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&auto=format&fit=crop&q=80',
+      'url':
+          'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&auto=format&fit=crop&q=80',
     },
     {
       'name': 'Welfare Observer',
-      'url': 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&auto=format&fit=crop&q=80',
+      'url':
+          'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&auto=format&fit=crop&q=80',
     },
     {
       'name': 'Urban Witness',
-      'url': 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80',
+      'url':
+          'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80',
     },
     {
       'name': 'Tactical Scout',
-      'url': 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=400&auto=format&fit=crop&q=80',
+      'url':
+          'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=400&auto=format&fit=crop&q=80',
     },
   ];
 
@@ -101,96 +107,69 @@ class _EditPersonalInfoScreenState extends State<EditPersonalInfoScreen> {
           _hasPhotoChanged = true;
         });
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('New profile photo selected.'),
-              behavior: SnackBarBehavior.floating,
-              duration: Duration(seconds: 2),
-            ),
+          showGtSnackBar(
+            context,
+            message: 'Photo selected',
+            duration: const Duration(seconds: 2),
           );
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to pick photo: $e'),
-            backgroundColor: const Color(0xFFDC2626),
-            behavior: SnackBarBehavior.floating,
-          ),
+        showGtSnackBar(
+          context,
+          message: 'Failed to pick photo: $e',
+          tone: GtSnackTone.danger,
         );
       }
     }
   }
 
   void _showImageUrlDialog() {
+    final palette = context.gt;
     final urlController = TextEditingController();
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Row(
-          children: [
-            Icon(Icons.link_rounded, color: AppColors.primaryNavy),
-            SizedBox(width: 8),
-            Text('Enter Image URL', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Paste a direct public link to your profile photo (JPEG, PNG, or WebP).',
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: urlController,
-              autofocus: true,
-              keyboardType: TextInputType.url,
-              decoration: InputDecoration(
-                hintText: 'https://example.com/avatar.jpg',
-                prefixIcon: const Icon(Icons.image_outlined, color: AppColors.textSecondary),
-                filled: true,
-                fillColor: const Color(0xFFF8FAFC),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                ),
-              ),
-            ),
-          ],
+        title: const Text('Image URL',
+            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+        content: TextField(
+          controller: urlController,
+          autofocus: true,
+          keyboardType: TextInputType.url,
+          decoration: InputDecoration(
+            labelText: 'Image URL',
+            floatingLabelBehavior: FloatingLabelBehavior.never,
+            hintText: 'https://example.com/avatar.jpg',
+            prefixIcon: Icon(Icons.link_rounded, color: palette.textMuted),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(fontWeight: FontWeight.w700)),
+            child: const Text('Cancel'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryNavy,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
+            style: ElevatedButton.styleFrom(minimumSize: const Size(48, 48)),
             onPressed: () {
               final url = urlController.text.trim();
-              if (url.isNotEmpty && (url.startsWith('http://') || url.startsWith('https://'))) {
+              if (url.isNotEmpty &&
+                  (url.startsWith('http://') || url.startsWith('https://'))) {
                 setState(() {
                   _avatarUrl = url;
                   _hasPhotoChanged = true;
                 });
                 Navigator.pop(ctx);
               } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Please enter a valid HTTP or HTTPS image URL.'),
-                    behavior: SnackBarBehavior.floating,
-                  ),
+                showGtSnackBar(
+                  context,
+                  message: 'Enter a valid HTTP/HTTPS URL.',
+                  tone: GtSnackTone.warning,
                 );
               }
             },
-            child: const Text('Apply', style: TextStyle(fontWeight: FontWeight.w800)),
+            child: const Text('Apply'),
           ),
         ],
       ),
@@ -198,249 +177,187 @@ class _EditPersonalInfoScreenState extends State<EditPersonalInfoScreen> {
   }
 
   void _showPresetsSheet() {
+    final palette = context.gt;
+
     showModalBottomSheet(
       context: context,
-      isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.95),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-              border: Border(
-                top: BorderSide(color: Colors.white.withValues(alpha: 0.8), width: 1.5),
+      isScrollControlled: true,
+      builder: (ctx) => GtSheetWrapper(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                'Preset Avatars',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: palette.textPrimary,
+                ),
               ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFCBD5E1),
-                      borderRadius: BorderRadius.circular(2),
+            const SizedBox(height: 16),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 4,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                childAspectRatio: 0.85,
+              ),
+              itemCount: _presetAvatars.length,
+              itemBuilder: (ctx, index) {
+                final preset = _presetAvatars[index];
+                final isSelected = _avatarUrl == preset['url'];
+
+                return Semantics(
+                  button: true,
+                  selected: isSelected,
+                  excludeSemantics: true,
+                  label: '${preset['name']} avatar',
+                  child: InkWell(
+                    onTap: () {
+                      setState(() {
+                        _avatarUrl = preset['url'];
+                        _hasPhotoChanged = true;
+                      });
+                      Navigator.pop(ctx);
+                    },
+                    borderRadius: BorderRadius.circular(14),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: isSelected ? palette.verified : palette.border,
+                              width: isSelected ? 2 : 1,
+                            ),
+                          ),
+                          child: UserAvatarWidget(
+                            avatarUrl: preset['url'],
+                            radius: 26,
+                            name: preset['name'],
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          preset['name']!,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                            color: isSelected ? palette.verified : palette.textPrimary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Choose a Verified Avatar Preset',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.textPrimary,
-                    letterSpacing: -0.4,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Select from curated field-attested eyewitness representations.',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                ),
-                const SizedBox(height: 18),
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 4,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    childAspectRatio: 0.85,
-                  ),
-                  itemCount: _presetAvatars.length,
-                  itemBuilder: (ctx, index) {
-                    final preset = _presetAvatars[index];
-                    final isSelected = _avatarUrl == preset['url'];
-
-                    return GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _avatarUrl = preset['url'];
-                          _hasPhotoChanged = true;
-                        });
-                        Navigator.pop(ctx);
-                      },
-                      child: Column(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(2.5),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: isSelected ? const Color(0xFF10B981) : const Color(0xFFE2E8F0),
-                                width: isSelected ? 2.5 : 1,
-                              ),
-                            ),
-                            child: CircleAvatar(
-                              radius: 28,
-                              backgroundImage: NetworkImage(preset['url']!),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            preset['name']!,
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
-                              color: isSelected ? const Color(0xFF10B981) : AppColors.textPrimary,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ],
+                );
+              },
             ),
-          ),
+          ],
         ),
       ),
     );
   }
 
   void _showChangePhotoOptions() {
+    final palette = context.gt;
+
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.95),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-              border: Border(
-                top: BorderSide(color: Colors.white.withValues(alpha: 0.8), width: 1.5),
+      builder: (ctx) => GtSheetWrapper(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Semantics(
+                header: true,
+                child: Text(
+                  'Profile Photo',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: palette.textPrimary,
+                  ),
+                ),
               ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 44,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFCBD5E1),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'Profile Picture',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.textPrimary,
-                      letterSpacing: -0.4,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(9),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEFF6FF),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(Icons.camera_alt_rounded, color: Color(0xFF1D4ED8), size: 20),
-                  ),
-                  title: const Text('Take Photo', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
-                  subtitle: const Text('Capture using device camera', style: TextStyle(fontSize: 11.5)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _pickPhoto(fromCamera: true);
-                  },
-                ),
-                ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(9),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF0FDF4),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(Icons.photo_library_rounded, color: Color(0xFF15803D), size: 20),
-                  ),
-                  title: const Text('Choose from Gallery', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
-                  subtitle: const Text('Select photo from local device files', style: TextStyle(fontSize: 11.5)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _pickPhoto(fromCamera: false);
-                  },
-                ),
-                ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(9),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFAF5FF),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(Icons.palette_outlined, color: Color(0xFF9333EA), size: 20),
-                  ),
-                  title: const Text('Choose Preset Avatar', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
-                  subtitle: const Text('Pick from verified eyewitness & reporter icons', style: TextStyle(fontSize: 11.5)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _showPresetsSheet();
-                  },
-                ),
-                ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(9),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(Icons.link_rounded, color: AppColors.primaryNavy, size: 20),
-                  ),
-                  title: const Text('Enter Image URL', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
-                  subtitle: const Text('Provide direct link to an online image', style: TextStyle(fontSize: 11.5)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _showImageUrlDialog();
-                  },
-                ),
-                if (_avatarUrl != null && _avatarUrl!.isNotEmpty)
-                  ListTile(
-                    leading: Container(
-                      padding: const EdgeInsets.all(9),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFEF2F2),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(Icons.delete_outline_rounded, color: Color(0xFFDC2626), size: 20),
-                    ),
-                    title: const Text('Reset to Default Avatar',
-                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: Color(0xFFDC2626))),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      setState(() {
-                        _avatarUrl = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&auto=format&fit=crop&q=80';
-                        _hasPhotoChanged = true;
-                      });
-                    },
-                  ),
-              ],
+            const SizedBox(height: 10),
+            ListTile(
+              leading: Icon(Icons.camera_alt_outlined, color: palette.accent),
+              title: const Text('Take Photo',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickPhoto(fromCamera: true);
+              },
             ),
-          ),
+            ListTile(
+              leading: Icon(Icons.photo_library_outlined, color: palette.verified),
+              title: const Text('Gallery',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickPhoto(fromCamera: false);
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.palette_outlined, color: palette.textPrimary),
+              title: const Text('Preset Avatar',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              onTap: () {
+                Navigator.pop(ctx);
+                _showPresetsSheet();
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.link_rounded, color: palette.textPrimary),
+              title: const Text('Image URL',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              onTap: () {
+                Navigator.pop(ctx);
+                _showImageUrlDialog();
+              },
+            ),
+            if (_avatarUrl != null && _avatarUrl!.isNotEmpty)
+              ListTile(
+                leading: Icon(Icons.delete_outline_rounded, color: palette.danger),
+                title: Text(
+                  'Reset Photo',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14.5,
+                    color: palette.danger,
+                  ),
+                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  setState(() {
+                    _avatarUrl =
+                        'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&auto=format&fit=crop&q=80';
+                    _hasPhotoChanged = true;
+                  });
+                },
+              ),
+          ],
         ),
       ),
     );
@@ -466,29 +383,20 @@ class _EditPersonalInfoScreenState extends State<EditPersonalInfoScreen> {
       );
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Row(
-              children: [
-                Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
-                SizedBox(width: 10),
-                Text('Personal info & profile picture updated.'),
-              ],
-            ),
-            backgroundColor: Color(0xFF15803D),
-            behavior: SnackBarBehavior.floating,
-          ),
+        showGtSnackBar(
+          context,
+          message: 'Profile updated',
+          tone: GtSnackTone.verified,
+          icon: Icons.check_circle_rounded,
         );
         Navigator.pop(context, true);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to update profile: $e'),
-            backgroundColor: const Color(0xFFDC2626),
-            behavior: SnackBarBehavior.floating,
-          ),
+        showGtSnackBar(
+          context,
+          message: 'Could not save: $e',
+          tone: GtSnackTone.danger,
         );
       }
     } finally {
@@ -500,47 +408,31 @@ class _EditPersonalInfoScreenState extends State<EditPersonalInfoScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.gt;
     final appState = context.watch<AppState>();
     final currentUser = appState.currentUser;
     final locationService = context.watch<LocationService>();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: palette.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white.withValues(alpha: 0.9),
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primaryNavy),
+          tooltip: 'Back',
+          icon: Icon(Icons.arrow_back_rounded, color: palette.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Personal Info',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 17,
-            fontWeight: FontWeight.w900,
-            letterSpacing: -0.4,
-          ),
-        ),
+        title: const Text('Personal Info'),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: TextButton.icon(
+            padding: const EdgeInsets.only(right: 8),
+            child: TextButton(
               onPressed: _isSaving ? null : _saveChanges,
-              icon: _isSaving
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryNavy),
-                    )
-                  : const Icon(Icons.check_rounded, size: 18, color: AppColors.primaryNavy),
-              label: Text(
+              child: Text(
                 _isSaving ? 'Saving...' : 'Save',
-                style: const TextStyle(
-                  color: AppColors.primaryNavy,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 13.5,
+                style: TextStyle(
+                  color: palette.accent,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
                 ),
               ),
             ),
@@ -548,387 +440,188 @@ class _EditPersonalInfoScreenState extends State<EditPersonalInfoScreen> {
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 2026 Bento Photo Editing Hero Card
-              GlassCard(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
-                borderRadius: 26,
-                hasGlow: true,
-                child: Column(
-                  children: [
-                    // Avatar with Camera Overlay
-                    Stack(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(3.5),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF3B82F6), Color(0xFF10B981)],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF3B82F6).withValues(alpha: 0.25),
-                                blurRadius: 16,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: CircleAvatar(
-                            radius: 48,
-                            backgroundColor: const Color(0xFFE2E8F0),
-                            backgroundImage: getUserAvatarProvider(_avatarUrl),
-                            onBackgroundImageError: (_, __) {},
-                            child: _avatarUrl == null || _avatarUrl!.isEmpty
-                                ? Text(
-                                    currentUser.name.isNotEmpty ? currentUser.name[0].toUpperCase() : 'U',
-                                    style: const TextStyle(
-                                      color: AppColors.primaryNavy,
-                                      fontSize: 32,
-                                      fontWeight: FontWeight.w900,
-                                    ),
-                                  )
-                                : null,
-                          ),
-                        ),
-                        Positioned(
-                          bottom: 2,
-                          right: 2,
-                          child: InkWell(
-                            onTap: _showChangePhotoOptions,
-                            borderRadius: BorderRadius.circular(20),
-                            child: Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: const BoxDecoration(
-                                color: AppColors.primaryNavy,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.camera_alt_rounded,
-                                color: Colors.white,
-                                size: 16,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Change Photo Button
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.primaryNavy,
-                        side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-                      ),
-                      onPressed: _showChangePhotoOptions,
-                      icon: const Icon(Icons.photo_camera_outlined, size: 16),
-                      label: const Text(
-                        'Change Profile Picture',
-                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
-                      ),
-                    ),
-
-                    if (_hasPhotoChanged) ...[
-                      const SizedBox(height: 10),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFDCFCE7),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.check_circle_rounded, size: 13, color: Color(0xFF15803D)),
-                            SizedBox(width: 4),
-                            Text(
-                              'Photo updated • Click Save to apply',
-                              style: TextStyle(
-                                color: Color(0xFF15803D),
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              // SECTION 1: PERSONAL INFORMATION
-              const Text(
-                'PERSONAL DETAILS',
-                style: TextStyle(
-                  color: AppColors.textMuted,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.8,
-                ),
-              ),
-              const SizedBox(height: 8),
-
-              GlassCard(
-                borderRadius: 24,
-                padding: const EdgeInsets.all(18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Full Name Field
-                    _buildTextField(
-                      controller: _nameController,
-                      label: 'Full Name',
-                      hint: 'e.g. Vikram Malhotra',
-                      icon: Icons.person_outline_rounded,
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Full name is required';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Handle Field
-                    _buildTextField(
-                      controller: _handleController,
-                      label: 'Handle / Public Username',
-                      hint: '@handle',
-                      icon: Icons.alternate_email_rounded,
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Handle is required';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Email Field
-                    _buildTextField(
-                      controller: _emailController,
-                      label: 'Email Address',
-                      hint: 'name@groundtruth.org',
-                      icon: Icons.mail_outline_rounded,
-                      keyboardType: TextInputType.emailAddress,
-                      validator: (value) {
-                        if (value != null && value.trim().isNotEmpty) {
-                          final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+$');
-                          if (!emailRegex.hasMatch(value.trim())) {
-                            return 'Enter a valid email address';
-                          }
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Location Field with "Use GPS" quick action
-                    _buildTextField(
-                      controller: _locationController,
-                      label: 'Coverage Location / Region',
-                      hint: 'e.g. New Delhi, India',
-                      icon: Icons.location_on_outlined,
-                      suffix: InkWell(
-                        onTap: () {
-                          final resolved = locationService.displayLocationName;
-                          if (resolved.isNotEmpty) {
-                            setState(() {
-                              _locationController.text = resolved;
-                            });
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Set location to $resolved'),
-                                behavior: SnackBarBehavior.floating,
-                                duration: const Duration(seconds: 2),
-                              ),
-                            );
-                          }
-                        },
-                        borderRadius: BorderRadius.circular(8),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEFF6FF),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFFBFDBFE)),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
+        child: ResponsiveContainer(
+          maxWidth: 640,
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 36),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Column(
+                    children: [
+                      Semantics(
+                        button: true,
+                        label: 'Change profile photo',
+                        excludeSemantics: true,
+                        child: InkWell(
+                          onTap: _showChangePhotoOptions,
+                          customBorder: const CircleBorder(),
+                          child: Stack(
                             children: [
-                              Icon(Icons.my_location_rounded, size: 13, color: Color(0xFF1D4ED8)),
-                              SizedBox(width: 4),
-                              Text(
-                                'Use GPS',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFF1D4ED8),
+                              UserAvatarWidget(
+                                avatarUrl: _avatarUrl,
+                                radius: 44,
+                                name: currentUser.name,
+                              ),
+                              Positioned(
+                                bottom: 0,
+                                right: 0,
+                                child: Container(
+                                  padding: const EdgeInsets.all(7),
+                                  decoration: BoxDecoration(
+                                    color: palette.ink,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: palette.surface, width: 2),
+                                  ),
+                                  child: Icon(
+                                    Icons.camera_alt_rounded,
+                                    color: palette.onInk,
+                                    size: 14,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Organization Field
-                    _buildTextField(
-                      controller: _organizationController,
-                      label: 'Organization / Publication',
-                      hint: 'e.g. The Ground Wire, Civic Dispatch, or Independent',
-                      icon: Icons.business_outlined,
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Bio Field
-                    _buildTextField(
-                      controller: _bioController,
-                      label: 'Eyewitness Bio / Focus',
-                      hint: 'Brief summary of your field verification background, beat, or reporting areas...',
-                      icon: Icons.notes_rounded,
-                      maxLines: 3,
-                      maxLength: 240,
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              // SECTION 2: HARDWARE & ATTESTATION IDENTITY (READ-ONLY)
-              const Text(
-                'CRYPTOGRAPHIC TELEMETRY & ATTESTATION',
-                style: TextStyle(
-                  color: AppColors.textMuted,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.8,
-                ),
-              ),
-              const SizedBox(height: 8),
-
-              GlassCard(
-                borderRadius: 24,
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    _buildAttestationRow(
-                      icon: Icons.shield_rounded,
-                      title: 'Trust Score',
-                      value: '${currentUser.trustScore} / 100',
-                      badgeColor: const Color(0xFFF0FDF4),
-                      textColor: const Color(0xFF15803D),
-                    ),
-                    const Divider(height: 18, color: Color(0xFFF1F5F9)),
-                    _buildAttestationRow(
-                      icon: Icons.verified_rounded,
-                      title: 'Credential Tier',
-                      value: currentUser.tier,
-                      badgeColor: const Color(0xFFEFF6FF),
-                      textColor: const Color(0xFF1D4ED8),
-                    ),
-                    const Divider(height: 18, color: Color(0xFFF1F5F9)),
-                    _buildAttestationRow(
-                      icon: Icons.devices_rounded,
-                      title: 'Hardware Keystore',
-                      value: currentUser.deviceModel,
-                      badgeColor: const Color(0xFFF8FAFC),
-                      textColor: AppColors.textPrimary,
-                    ),
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                      const SizedBox(height: 10),
+                      TextButton(
+                        onPressed: _showChangePhotoOptions,
+                        child: const Text('Change Photo'),
                       ),
-                      child: const Row(
-                        children: [
-                          Icon(Icons.lock_outline_rounded, size: 16, color: AppColors.textSecondary),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Trust scores and hardware attestations are cryptographically signed on-chain and cannot be manually modified.',
-                              style: TextStyle(fontSize: 11, color: AppColors.textSecondary, height: 1.3),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // SAVE BUTTON
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryNavy,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    elevation: 1,
-                  ),
-                  onPressed: _isSaving ? null : _saveChanges,
-                  icon: _isSaving
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                        )
-                      : const Icon(Icons.check_circle_outline_rounded, size: 20),
-                  label: Text(
-                    _isSaving ? 'Saving Changes...' : 'Save Personal Info',
-                    style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900),
+                      if (_hasPhotoChanged)
+                        GtStatusChip(
+                          label: 'Photo updated',
+                          icon: Icons.check_circle_rounded,
+                          foreground: palette.verified,
+                          background: palette.verifiedSoft,
+                          borderColor: palette.verifiedBorder,
+                        ),
+                    ],
                   ),
                 ),
-              ),
-
-              const SizedBox(height: 12),
-
-              // CANCEL BUTTON
-              SizedBox(
-                width: double.infinity,
-                height: 46,
-                child: TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.textSecondary,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                  child: const Text('Cancel', style: TextStyle(fontWeight: FontWeight.w800)),
+                const SizedBox(height: 20),
+                _buildTextField(
+                  context,
+                  controller: _nameController,
+                  label: 'Name',
+                  hint: 'Your name',
+                  icon: Icons.person_outline_rounded,
+                  validator: (value) =>
+                      (value == null || value.trim().isEmpty) ? 'Required' : null,
                 ),
-              ),
-
-              const SizedBox(height: 32),
-            ],
+                const SizedBox(height: 16),
+                _buildTextField(
+                  context,
+                  controller: _handleController,
+                  label: 'Username',
+                  hint: '@username',
+                  icon: Icons.alternate_email_rounded,
+                  validator: (value) =>
+                      (value == null || value.trim().isEmpty) ? 'Required' : null,
+                ),
+                const SizedBox(height: 16),
+                _buildTextField(
+                  context,
+                  controller: _emailController,
+                  label: 'Email',
+                  hint: 'name@example.com',
+                  icon: Icons.mail_outline_rounded,
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (value) {
+                    if (value != null && value.trim().isNotEmpty) {
+                      final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+$');
+                      if (!emailRegex.hasMatch(value.trim())) {
+                        return 'Enter a valid email';
+                      }
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+                _buildTextField(
+                  context,
+                  controller: _locationController,
+                  label: 'Location',
+                  hint: 'City, Country',
+                  icon: Icons.location_on_outlined,
+                  suffix: TextButton.icon(
+                    onPressed: () {
+                      final resolved = locationService.displayLocationName;
+                      if (resolved.isNotEmpty) {
+                        setState(() {
+                          _locationController.text = resolved;
+                        });
+                        showGtSnackBar(
+                          context,
+                          message: 'Location set to $resolved',
+                          duration: const Duration(seconds: 2),
+                        );
+                      }
+                    },
+                    icon: Icon(Icons.my_location_rounded, size: 15, color: palette.accent),
+                    label: Text('Use GPS',
+                        style: TextStyle(fontSize: 12, color: palette.accent)),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                _buildTextField(
+                  context,
+                  controller: _organizationController,
+                  label: 'Organization',
+                  hint: 'Publication or group',
+                  icon: Icons.business_outlined,
+                ),
+                const SizedBox(height: 16),
+                _buildTextField(
+                  context,
+                  controller: _bioController,
+                  label: 'Bio',
+                  hint: 'Short bio',
+                  icon: Icons.notes_rounded,
+                  maxLines: 3,
+                  maxLength: 240,
+                ),
+                const SizedBox(height: 20),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: palette.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(GtPrimitives.radiusMd),
+                    border: Border.all(color: palette.border),
+                  ),
+                  child: Column(
+                    children: [
+                      _buildInfoRow(context, 'Trust Score', '${currentUser.trustScore}%',
+                          palette.verified),
+                      Divider(height: 16, color: palette.divider),
+                      _buildInfoRow(context, 'Tier', currentUser.tier, palette.accent),
+                      Divider(height: 16, color: palette.divider),
+                      _buildInfoRow(
+                          context, 'Device', currentUser.deviceModel, palette.textPrimary),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 22),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 50),
+                  child: ElevatedButton(
+                    onPressed: _isSaving ? null : _saveChanges,
+                    child: Text(_isSaving ? 'Saving...' : 'Save Changes'),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildTextField({
+  Widget _buildTextField(
+    BuildContext context, {
     required TextEditingController controller,
     required String label,
     required String hint,
@@ -939,58 +632,46 @@ class _EditPersonalInfoScreenState extends State<EditPersonalInfoScreen> {
     Widget? suffix,
     String? Function(String?)? validator,
   }) {
+    final palette = context.gt;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              label,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w800,
+            Expanded(
+              child: ExcludeSemantics(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: palette.textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ),
-            if (suffix != null) suffix,
+            ?suffix,
           ],
         ),
         const SizedBox(height: 6),
-        TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          maxLines: maxLines,
-          maxLength: maxLength,
-          validator: validator,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: const TextStyle(
-              color: AppColors.textMuted,
-              fontSize: 13,
-              fontWeight: FontWeight.normal,
+        Semantics(
+          label: label,
+          child: TextFormField(
+            controller: controller,
+            keyboardType: keyboardType,
+            maxLines: maxLines,
+            maxLength: maxLength,
+            validator: validator,
+            style: TextStyle(
+              color: palette.textPrimary,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
             ),
-            prefixIcon: Icon(icon, color: AppColors.textSecondary, size: 20),
-            filled: true,
-            fillColor: const Color(0xFFF8FAFC),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            counterText: '',
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: AppColors.primaryNavy, width: 1.5),
+            decoration: InputDecoration(
+              hintText: hint,
+              prefixIcon: Icon(icon, color: palette.textMuted, size: 19),
             ),
           ),
         ),
@@ -998,40 +679,38 @@ class _EditPersonalInfoScreenState extends State<EditPersonalInfoScreen> {
     );
   }
 
-  Widget _buildAttestationRow({
-    required IconData icon,
-    required String title,
-    required String value,
-    required Color badgeColor,
-    required Color textColor,
-  }) {
+  Widget _buildInfoRow(
+    BuildContext context,
+    String title,
+    String value,
+    Color valueColor,
+  ) {
+    final palette = context.gt;
+
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Icon(icon, size: 18, color: AppColors.textSecondary),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            title,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
+        Text(
+          title,
+          style: TextStyle(
+            color: palette.textSecondary,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
           ),
         ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-          decoration: BoxDecoration(
-            color: badgeColor,
-            borderRadius: BorderRadius.circular(8),
-          ),
+        const SizedBox(width: 12),
+        Flexible(
           child: Text(
             value,
             style: TextStyle(
-              color: textColor,
-              fontSize: 11,
-              fontWeight: FontWeight.w900,
+              color: valueColor,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.right,
           ),
         ),
       ],

@@ -8,6 +8,8 @@ class SafeImageWidget extends StatelessWidget {
   final double? height;
   final BoxFit fit;
   final BorderRadius? borderRadius;
+  final String? semanticLabel;
+  final bool excludeFromSemantics;
 
   const SafeImageWidget({
     super.key,
@@ -16,29 +18,32 @@ class SafeImageWidget extends StatelessWidget {
     this.height,
     this.fit = BoxFit.cover,
     this.borderRadius,
+    this.semanticLabel,
+    this.excludeFromSemantics = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.gt;
     Widget child;
 
     if (urlOrData.startsWith('data:video')) {
       child = Container(
         width: width,
         height: height,
-        color: const Color(0xFF0F172A),
-        child: const Center(
+        color: palette.heroSurface,
+        child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.video_library_rounded, color: Colors.white70, size: 36),
-              SizedBox(height: 6),
+              Icon(Icons.video_library_rounded, color: palette.heroSubtext, size: 32),
+              const SizedBox(height: 6),
               Text(
                 'Eyewitness Video Footage',
                 style: TextStyle(
-                  color: Colors.white70,
+                  color: palette.heroSubtext,
                   fontSize: 12,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
@@ -55,10 +60,12 @@ class SafeImageWidget extends StatelessWidget {
           width: width,
           height: height,
           fit: fit,
-          errorBuilder: (context, error, stackTrace) => _errorPlaceholder(),
+          semanticLabel: semanticLabel,
+          excludeFromSemantics: excludeFromSemantics,
+          errorBuilder: (context, error, stackTrace) => _errorPlaceholder(context),
         );
       } catch (_) {
-        child = _errorPlaceholder();
+        child = _errorPlaceholder(context);
       }
     } else {
       child = Image.network(
@@ -66,41 +73,56 @@ class SafeImageWidget extends StatelessWidget {
         width: width,
         height: height,
         fit: fit,
+        semanticLabel: semanticLabel,
+        excludeFromSemantics: excludeFromSemantics,
         loadingBuilder: (context, child, loadingProgress) {
           if (loadingProgress == null) return child;
-          return Container(
-            width: width,
-            height: height,
-            color: const Color(0xFFF1F5F9),
-            child: const Center(
-              child: SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryNavy),
+          return Semantics(
+            label: semanticLabel != null ? 'Loading $semanticLabel' : 'Loading image',
+            child: Container(
+              width: width,
+              height: height,
+              color: palette.surfaceSubtle,
+              child: Center(
+                child: SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: palette.textMuted,
+                  ),
+                ),
               ),
             ),
           );
         },
-        errorBuilder: (context, error, stackTrace) => _errorPlaceholder(),
+        errorBuilder: (context, error, stackTrace) => _errorPlaceholder(context),
       );
     }
 
     if (borderRadius != null) {
-      return ClipRRect(
+      child = ClipRRect(
         borderRadius: borderRadius!,
         child: child,
       );
     }
-    return child;
+    return ExcludeSemantics(
+      excluding: excludeFromSemantics,
+      child: child,
+    );
   }
 
-  Widget _errorPlaceholder() {
-    return Container(
-      width: width,
-      height: height,
-      color: const Color(0xFFF1F5F9),
-      child: const Center(
-        child: Icon(Icons.broken_image_outlined, color: AppColors.textMuted, size: 28),
+  Widget _errorPlaceholder(BuildContext context) {
+    final palette = context.gt;
+    return Semantics(
+      label: semanticLabel ?? 'Image unavailable',
+      child: Container(
+        width: width,
+        height: height,
+        color: palette.surfaceSubtle,
+        child: Center(
+          child: Icon(Icons.broken_image_outlined, color: palette.textMuted, size: 26),
+        ),
       ),
     );
   }
@@ -127,13 +149,14 @@ ImageProvider? getUserAvatarProvider(String? urlOrData) {
 }
 
 /// Clean circular avatar widget that gracefully displays network images,
-/// base64 data URLs, or a colored fallback initial letter if loading fails.
+/// base64 data URLs, or a fallback initial letter if loading fails.
 class UserAvatarWidget extends StatelessWidget {
   final String? avatarUrl;
   final double radius;
   final String? name;
   final VoidCallback? onTap;
   final Widget? badge;
+  final String? semanticLabel;
 
   const UserAvatarWidget({
     super.key,
@@ -142,30 +165,34 @@ class UserAvatarWidget extends StatelessWidget {
     this.name,
     this.onTap,
     this.badge,
+    this.semanticLabel,
   });
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.gt;
     final provider = getUserAvatarProvider(avatarUrl);
-    final initial = (name != null && name!.trim().isNotEmpty)
-        ? name!.trim()[0].toUpperCase()
-        : 'U';
+    final displayName = (name != null && name!.trim().isNotEmpty) ? name!.trim() : 'User';
+    final initial = displayName[0].toUpperCase();
+    final label = semanticLabel ?? (onTap != null ? 'View $displayName profile' : '$displayName avatar');
 
-    Widget avatar = CircleAvatar(
-      radius: radius,
-      backgroundColor: const Color(0xFFE2E8F0),
-      backgroundImage: provider,
-      onBackgroundImageError: (err, stack) {},
-      child: provider == null
-          ? Text(
-              initial,
-              style: TextStyle(
-                color: AppColors.primaryNavy,
-                fontWeight: FontWeight.w800,
-                fontSize: radius * 0.9,
-              ),
-            )
-          : null,
+    Widget avatar = ExcludeSemantics(
+      child: CircleAvatar(
+        radius: radius,
+        backgroundColor: palette.surfaceSubtle,
+        backgroundImage: provider,
+        onBackgroundImageError: (err, stack) {},
+        child: provider == null
+            ? Text(
+                initial,
+                style: TextStyle(
+                  color: palette.textPrimary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: radius * 0.85,
+                ),
+              )
+            : null,
+      ),
     );
 
     if (badge != null) {
@@ -176,19 +203,35 @@ class UserAvatarWidget extends StatelessWidget {
           Positioned(
             bottom: 0,
             right: 0,
-            child: badge!,
+            child: ExcludeSemantics(child: badge!),
           ),
         ],
       );
     }
 
     if (onTap != null) {
-      return GestureDetector(
-        onTap: onTap,
-        child: avatar,
+      return Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            customBorder: const CircleBorder(),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              child: Center(widthFactor: 1.0, heightFactor: 1.0, child: avatar),
+            ),
+          ),
+        ),
       );
     }
 
-    return avatar;
+    return Semantics(
+      image: true,
+      label: label,
+      child: avatar,
+    );
   }
 }

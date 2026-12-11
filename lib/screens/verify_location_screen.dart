@@ -4,7 +4,7 @@ import '../models/event_model.dart';
 import '../providers/location_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/map/tactical_radar_map.dart';
-import '../widgets/common/glass_card.dart';
+import '../widgets/common/minimal_widgets.dart';
 import 'create_post_screen.dart';
 
 class VerifyLocationScreen extends StatelessWidget {
@@ -14,266 +14,196 @@ class VerifyLocationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.gt;
     final locationService = context.watch<LocationService>();
     final eval = locationService.evaluateVerificationForEvent(event);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: palette.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white.withValues(alpha: 0.9),
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primaryNavy),
+          tooltip: 'Back',
+          icon: Icon(Icons.arrow_back_rounded, color: palette.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Verify Location',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 17,
-            fontWeight: FontWeight.w900,
-            letterSpacing: -0.4,
-          ),
-        ),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 16),
-            child: Icon(Icons.verified, color: AppColors.primaryNavy, size: 22),
-          ),
-        ],
+        title: const Text('Location Check'),
       ),
       body: SingleChildScrollView(
-        child: Column(
-          children: [
-            // Upper Map Section
-            SizedBox(
-              height: 290,
-              child: TacticalRadarMap(
+        child: ResponsiveContainer(
+          maxWidth: 680,
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TacticalRadarMap(
                 event: event,
                 userLocation: locationService.currentLocation,
-                height: 290,
-                eventLabel: 'CENTRAL PLAZA EVENT',
+                height: 240,
               ),
-            ),
-
-            // Main Verification Card
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
+              const SizedBox(height: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // 2026 Bento Identity Verification Percentage Card
-                  GlassCard(
-                    padding: const EdgeInsets.all(20),
-                    borderRadius: 24,
-                    hasGlow: true,
-                    glowColor: eval.isInsideGeofence
-                        ? const Color(0xFF10B981).withValues(alpha: 0.12)
-                        : const Color(0xFF3B82F6).withValues(alpha: 0.08),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              'IDENTITY VERIFICATION',
-                              style: TextStyle(
-                                color: AppColors.textMuted,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 0.8,
-                              ),
-                            ),
-                            Text(
-                              '${eval.confidenceScore.toStringAsFixed(0)}%',
-                              style: TextStyle(
-                                color: eval.isInsideGeofence ? const Color(0xFF10B981) : AppColors.textPrimary,
-                                fontSize: 26,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: -0.5,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        // 2026 Sleek Progress Bar
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(6),
-                          child: LinearProgressIndicator(
-                            value: (eval.confidenceScore / 100).clamp(0.05, 1.0),
-                            minHeight: 7,
-                            backgroundColor: const Color(0xFFE2E8F0),
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              eval.isInsideGeofence ? const Color(0xFF10B981) : AppColors.primaryNavy,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        const Text(
-                          'GroundTruth ensures every report comes from someone physically at the scene.',
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 12,
-                            height: 1.4,
-                          ),
-                        ),
-                      ],
+                  Text(
+                    'Readiness',
+                    style: TextStyle(
+                      color: palette.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 16),
-
-                  // 2026 Bento Security Checklist Container
-                  GlassCard(
-                    padding: EdgeInsets.zero,
-                    borderRadius: 24,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFF8FAFC),
-                            borderRadius: BorderRadius.vertical(top: Radius.circular(23)),
-                            border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
-                          ),
-                          child: const Text(
-                            'SECURITY CHECKLIST',
-                            style: TextStyle(
-                              color: AppColors.textMuted,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.8,
-                            ),
-                          ),
-                        ),
-                        _buildChecklistRow('GPS Signal', eval.accuracyPassed ? 'STRONG' : 'WEAK', eval.accuracyPassed),
-                        const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                        _buildChecklistRow('Device Integrity', eval.rootJailbreakPassed && eval.mockLocationPassed ? 'VERIFIED' : 'FAILED', eval.rootJailbreakPassed && eval.mockLocationPassed),
-                        const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                        _buildChecklistRow('Inside Event Boundary', eval.isInsideGeofence ? 'CONFIRMED' : 'OUTSIDE', eval.isInsideGeofence),
-                        const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                        _buildChecklistRow('Ready to Publish', eval.canPost ? 'YES' : 'NO', eval.canPost),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 22),
-
-                  // Continue to Post Button (Strictly gated by geofence radius)
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: eval.isInsideGeofence ? const Color(0xFF10B981) : const Color(0xFFF1F5F9),
-                        foregroundColor: eval.isInsideGeofence ? Colors.white : const Color(0xFF64748B),
-                        elevation: eval.isInsideGeofence ? 2 : 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          side: BorderSide(
-                            color: eval.isInsideGeofence ? const Color(0xFF10B981) : const Color(0xFFE2E8F0),
-                          ),
-                        ),
-                      ),
-                      onPressed: eval.isInsideGeofence
-                          ? () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => CreatePostScreen(event: event),
-                                ),
-                              );
-                            }
-                          : () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  backgroundColor: AppColors.alertRed,
-                                  behavior: SnackBarBehavior.floating,
-                                  content: Row(
-                                    children: [
-                                      const Icon(Icons.lock_rounded, color: Colors.white, size: 18),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: Text(
-                                          'Cannot enter post: You are outside ${event.tagName} (${event.formattedRadius} radius). Physical presence required.',
-                                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            eval.isInsideGeofence ? Icons.arrow_forward_rounded : Icons.lock_outline_rounded,
-                            size: 18,
-                            color: eval.isInsideGeofence ? Colors.white : const Color(0xFF64748B),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            eval.isInsideGeofence ? 'Continue to Post' : 'Outside Radius • Cannot Enter Post',
-                            style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900),
-                          ),
-                        ],
-                      ),
+                  Text(
+                    '${eval.confidenceScore.toStringAsFixed(0)}%',
+                    style: TextStyle(
+                      color: eval.isInsideGeofence ? palette.verified : palette.textPrimary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 ],
               ),
-            ),
-          ],
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: (eval.confidenceScore / 100).clamp(0.05, 1.0),
+                  minHeight: 5,
+                  backgroundColor: palette.surfaceSubtle,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    eval.isInsideGeofence ? palette.verified : palette.ink,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Container(
+                decoration: BoxDecoration(
+                  color: palette.surface,
+                  borderRadius: BorderRadius.circular(GtPrimitives.radiusMd),
+                  border: Border.all(color: palette.border),
+                ),
+                child: Column(
+                  children: [
+                    _buildChecklistRow(
+                      context,
+                      'GPS Signal',
+                      eval.accuracyPassed ? 'Strong' : 'Weak',
+                      eval.accuracyPassed,
+                    ),
+                    Divider(height: 1, color: palette.divider),
+                    _buildChecklistRow(
+                      context,
+                      'Device Check',
+                      eval.rootJailbreakPassed && eval.mockLocationPassed ? 'Passed' : 'Failed',
+                      eval.rootJailbreakPassed && eval.mockLocationPassed,
+                    ),
+                    Divider(height: 1, color: palette.divider),
+                    _buildChecklistRow(
+                      context,
+                      'Inside Zone',
+                      eval.isInsideGeofence ? 'Yes' : 'No',
+                      eval.isInsideGeofence,
+                    ),
+                    Divider(height: 1, color: palette.divider),
+                    _buildChecklistRow(
+                      context,
+                      'Ready to Post',
+                      eval.canPost ? 'Yes' : 'No',
+                      eval.canPost,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 50),
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor:
+                        eval.isInsideGeofence ? palette.verified : palette.surfaceSubtle,
+                    foregroundColor:
+                        eval.isInsideGeofence ? palette.onVerified : palette.textPrimary,
+                    side: BorderSide(
+                      color: eval.isInsideGeofence ? palette.verified : palette.border,
+                    ),
+                  ),
+                  onPressed: eval.isInsideGeofence
+                      ? () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => CreatePostScreen(event: event),
+                            ),
+                          );
+                        }
+                      : () {
+                          showGtSnackBar(
+                            context,
+                            tone: GtSnackTone.danger,
+                            icon: Icons.lock_outline_rounded,
+                            message: 'Move inside ${event.tagName} (${event.formattedRadius}) to post.',
+                          );
+                        },
+                  icon: Icon(
+                    eval.isInsideGeofence
+                        ? Icons.arrow_forward_rounded
+                        : Icons.lock_outline_rounded,
+                    size: 18,
+                  ),
+                  label: Text(
+                    eval.isInsideGeofence ? 'Continue' : 'Outside Zone',
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildChecklistRow(String title, String status, bool isSuccess) {
+  Widget _buildChecklistRow(
+    BuildContext context,
+    String title,
+    String status,
+    bool isSuccess,
+  ) {
+    final palette = context.gt;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: [
           Container(
-            width: 26,
-            height: 26,
+            width: 22,
+            height: 22,
             decoration: BoxDecoration(
-              color: isSuccess ? const Color(0xFFDCFCE7) : const Color(0xFFFEE2E2),
+              color: isSuccess ? palette.verifiedSoft : palette.dangerSoft,
               shape: BoxShape.circle,
             ),
             child: Icon(
-              isSuccess ? Icons.check : Icons.close,
-              color: isSuccess ? AppColors.verifiedGreen : AppColors.alertRed,
-              size: 16,
+              isSuccess ? Icons.check_rounded : Icons.close_rounded,
+              color: isSuccess ? palette.verified : palette.danger,
+              size: 14,
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: palette.textPrimary,
                 fontSize: 13.5,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: isSuccess ? const Color(0xFFDCFCE7) : const Color(0xFFFEE2E2),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              status,
-              style: TextStyle(
-                color: isSuccess ? const Color(0xFF15803D) : AppColors.alertRed,
-                fontSize: 10.5,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.5,
-              ),
+          Text(
+            status,
+            style: TextStyle(
+              color: isSuccess ? palette.verified : palette.danger,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],

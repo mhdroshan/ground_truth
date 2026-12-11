@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_theme.dart';
 
 class VoiceNotePlayer extends StatefulWidget {
   final int durationSeconds;
@@ -34,6 +35,10 @@ class _VoiceNotePlayerState extends State<VoiceNotePlayer> {
 
     if (_isPlaying) {
       _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+        if (!mounted) {
+          timer.cancel();
+          return;
+        }
         if (_currentSeconds >= widget.durationSeconds) {
           timer.cancel();
           setState(() {
@@ -53,6 +58,8 @@ class _VoiceNotePlayerState extends State<VoiceNotePlayer> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.gt;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final bars = widget.waveform ??
         [0.3, 0.5, 0.8, 0.4, 0.9, 0.7, 0.3, 0.6, 0.8, 0.5, 0.4, 0.7, 0.9, 0.6, 0.3, 0.5];
 
@@ -61,45 +68,47 @@ class _VoiceNotePlayerState extends State<VoiceNotePlayer> {
         : 0.0;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.bentoSurfaceSecondary,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.bentoBorder, width: 0.9),
+        color: palette.surfaceSubtle,
+        borderRadius: BorderRadius.circular(GtPrimitives.radiusMd),
+        border: Border.all(color: palette.border, width: 1),
       ),
       child: Row(
         children: [
-          // Play/Pause circular button with liquid emerald glow
-          InkWell(
-            onTap: _togglePlay,
-            borderRadius: BorderRadius.circular(22),
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppColors.verifiedGreen,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.verifiedGreen.withValues(alpha: 0.35),
-                    blurRadius: 10,
-                    offset: const Offset(0, 2),
+          Semantics(
+            label: _isPlaying ? 'Pause voice note' : 'Play voice note',
+            button: true,
+            excludeSemantics: true,
+            child: InkWell(
+              onTap: _togglePlay,
+              borderRadius: BorderRadius.circular(24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                child: Center(
+                  widthFactor: 1.0,
+                  heightFactor: 1.0,
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: palette.verified,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                      color: palette.onVerified,
+                      size: 24,
+                    ),
                   ),
-                ],
-              ),
-              child: Icon(
-                _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                color: Colors.white,
-                size: 22,
+                ),
               ),
             ),
           ),
           const SizedBox(width: 12),
-
-          // Waveform bars with liquid progress
           Expanded(
             child: SizedBox(
-              height: 32,
+              height: 30,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -109,14 +118,13 @@ class _VoiceNotePlayerState extends State<VoiceNotePlayer> {
                   final barProgress = barIdx / bars.length;
                   final isPassed = barProgress <= progressRatio;
 
-                  return Container(
-                    width: 3.5,
-                    height: 28 * heightFraction.clamp(0.2, 1.0),
+                  return AnimatedContainer(
+                    duration: disableAnimations ? Duration.zero : GtPrimitives.durationFast,
+                    width: 3,
+                    height: 26 * heightFraction.clamp(0.25, 1.0),
                     decoration: BoxDecoration(
-                      color: isPassed
-                          ? AppColors.primaryNavy
-                          : AppColors.primaryNavy.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(4),
+                      color: isPassed ? palette.ink : palette.borderControl,
+                      borderRadius: BorderRadius.circular(3),
                     ),
                   );
                 }).toList(),
@@ -124,22 +132,19 @@ class _VoiceNotePlayerState extends State<VoiceNotePlayer> {
             ),
           ),
           const SizedBox(width: 12),
-
-          // Duration pill
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.border),
+              color: palette.surface,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: palette.border),
             ),
             child: Text(
               _formatTime(_isPlaying ? _currentSeconds : widget.durationSeconds),
-              style: const TextStyle(
-                color: AppColors.primaryNavy,
+              style: GtTypography.telemetry(
+                context,
                 fontSize: 10.5,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.3,
+                color: palette.textPrimary,
               ),
             ),
           ),
@@ -151,6 +156,6 @@ class _VoiceNotePlayerState extends State<VoiceNotePlayer> {
   String _formatTime(int totalSeconds) {
     final m = totalSeconds ~/ 60;
     final s = totalSeconds % 60;
-    return '${m.toString().padLeft(1, '0')}:${s.toString().padLeft(2, '0')}';
+    return '$m:${s.toString().padLeft(2, '0')}';
   }
 }

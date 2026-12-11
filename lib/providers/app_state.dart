@@ -66,6 +66,20 @@ class AppState extends ChangeNotifier {
   static const String _prefKeyUserData = 'groundtruth_user_data';
   static const String _prefKeyFollowedUserIds = 'groundtruth_followed_user_ids';
   static const String _prefKeyUserPostVotes = 'groundtruth_user_post_votes';
+  static const String _prefKeyThemeMode = 'groundtruth_theme_mode';
+
+  ThemeMode _themeMode = ThemeMode.system;
+  ThemeMode get themeMode => _themeMode;
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    if (_themeMode == mode) return;
+    _themeMode = mode;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_prefKeyThemeMode, mode.name);
+    } catch (_) {}
+  }
 
   // Local user post votes: postId -> direction (1 or -1)
   final Map<String, int> _userVotesByPostId = {};
@@ -209,6 +223,16 @@ class AppState extends ChangeNotifier {
           });
           _applyUserVotesToLoadedPosts();
         } catch (_) {}
+      }
+
+      // Restore appearance preference
+      final savedTheme = prefs.getString(_prefKeyThemeMode);
+      if (savedTheme != null) {
+        _themeMode = ThemeMode.values.firstWhere(
+          (m) => m.name == savedTheme,
+          orElse: () => ThemeMode.system,
+        );
+        notifyListeners();
       }
     } catch (e) {
       if (kDebugMode) print('Failed to restore auth session: $e');

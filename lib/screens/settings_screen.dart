@@ -1,8 +1,9 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_state.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
+import '../widgets/common/minimal_widgets.dart';
 import '../widgets/common/safe_image.dart';
 import 'edit_personal_info_screen.dart';
 import 'login_screen.dart';
@@ -15,7 +16,6 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  // Verification tool switches
   bool _gpsTagging = true;
   bool _deviceIntegrity = true;
   bool _vpnDetection = false;
@@ -23,238 +23,110 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.gt;
     final appState = context.watch<AppState>();
     final currentUser = appState.currentUser;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: palette.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white.withValues(alpha: 0.85),
-        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primaryNavy),
+          tooltip: 'Back',
+          icon: Icon(Icons.arrow_back_rounded, color: palette.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Image.asset(
-                'assets/images/logo.png',
-                width: 24,
-                height: 24,
-                fit: BoxFit.cover,
-              ),
-            ),
-            const SizedBox(width: 8),
-            const Text(
-              'GroundTruth Settings',
-              style: TextStyle(
-                color: AppColors.primaryNavy,
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.4,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: GestureDetector(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const EditPersonalInfoScreen()),
-                );
-              },
-              child: Tooltip(
-                message: 'Edit Personal Info',
-                child: CircleAvatar(
-                  radius: 17,
-                  backgroundColor: const Color(0xFFE2E8F0),
-                  backgroundImage: getUserAvatarProvider(currentUser.avatarUrl),
-                ),
-              ),
-            ),
-          ),
-        ],
+        title: const Text('Settings'),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Title Header (Exaggerated Minimalism)
-            const Text(
-              'Settings',
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 26,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.6,
-              ),
-            ),
-            const SizedBox(height: 5),
-            const Text(
-              'Manage cryptographic identity, geofencing radar, and privacy controls.',
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 13,
-                height: 1.35,
-              ),
-            ),
-            const SizedBox(height: 18),
-
-            // Bento Profile Quick Card with Photo Change Callout
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.bentoBorder, width: 0.9),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x060F172A),
-                    blurRadius: 12,
-                    offset: Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => const EditPersonalInfoScreen()),
-                      );
-                    },
-                    child: Stack(
-                      children: [
-                        CircleAvatar(
-                          radius: 28,
-                          backgroundColor: const Color(0xFFF1F5F9),
-                          backgroundImage: getUserAvatarProvider(currentUser.avatarUrl),
-                        ),
-                        Positioned(
-                          bottom: 0,
-                          right: 0,
-                          child: Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: const BoxDecoration(
-                              color: AppColors.primaryNavy,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(Icons.camera_alt_rounded, size: 10, color: Colors.white),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          currentUser.name,
-                          style: const TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${currentUser.handle} • ${currentUser.tier}',
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w500,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primaryNavy,
-                      side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.0),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    ),
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => const EditPersonalInfoScreen()),
-                      );
-                    },
-                    icon: const Icon(Icons.edit_outlined, size: 13),
-                    label: const Text('Edit', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 22),
-
-            // SECTION 1: ACCOUNT & PROFILE
-            const Text(
-              'ACCOUNT & IDENTITY',
-              style: TextStyle(
-                color: AppColors.textMuted,
-                fontSize: 10.5,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.8,
-              ),
-            ),
-            const SizedBox(height: 8),
-
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.bentoBorder, width: 0.9),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x060F172A),
-                    blurRadius: 10,
-                    offset: Offset(0, 2),
-                  ),
-                ],
-              ),
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: ResponsiveContainer(
+              maxWidth: 680,
+              padding: EdgeInsets.zero,
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _buildListTile(
-                    icon: Icons.account_circle_outlined,
-                    title: 'Account Identity',
-                    subtitle: appState.isLoggedIn
-                        ? 'Authenticated as ${currentUser.name}'
-                        : 'Guest Observer • Tap to sign in',
+                  // Profile summary row
+                  InkWell(
                     onTap: () {
-                      if (appState.isLoggedIn) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => const EditPersonalInfoScreen()),
-                        );
-                      } else {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => const LoginScreen()),
-                        );
-                      }
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const EditPersonalInfoScreen(),
+                        ),
+                      );
                     },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                      child: Row(
+                        children: [
+                          UserAvatarWidget(
+                            avatarUrl: currentUser.avatarUrl,
+                            radius: 24,
+                            name: currentUser.name,
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  currentUser.name,
+                                  style: TextStyle(
+                                    color: palette.textPrimary,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${currentUser.handle} · ${currentUser.tier}',
+                                  style: TextStyle(
+                                    color: palette.textSecondary,
+                                    fontSize: 12.5,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(Icons.chevron_right_rounded,
+                              color: palette.textMuted, size: 20),
+                        ],
+                      ),
+                    ),
                   ),
-                  const Divider(height: 1, color: Color(0xFFF1F5F9), indent: 52),
+                  Divider(height: 1, color: palette.divider),
+
+                  // Theme section
+                  _buildSectionLabel(context, 'APPEARANCE'),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 6, 20, 18),
+                    child: GtSegmentedBar(
+                      labels: const ['System', 'Light', 'Dark'],
+                      icons: const [
+                        Icons.brightness_auto_outlined,
+                        Icons.light_mode_outlined,
+                        Icons.dark_mode_outlined,
+                      ],
+                      selectedIndex: appState.themeMode == ThemeMode.system
+                          ? 0
+                          : (appState.themeMode == ThemeMode.light ? 1 : 2),
+                      onChanged: (idx) {
+                        final modes = [ThemeMode.system, ThemeMode.light, ThemeMode.dark];
+                        appState.setThemeMode(modes[idx]);
+                      },
+                    ),
+                  ),
+                  Divider(height: 1, color: palette.divider),
+
+                  // Account section
+                  _buildSectionLabel(context, 'ACCOUNT'),
                   _buildListTile(
+                    context,
                     icon: Icons.person_outline_rounded,
                     title: 'Personal Info',
-                    subtitle: 'Update your name, photo, and contact details',
                     onTap: () {
                       Navigator.push(
                         context,
@@ -264,324 +136,206 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       );
                     },
                   ),
-                  const Divider(height: 1, color: Color(0xFFF1F5F9), indent: 52),
+                  Divider(height: 1, color: palette.divider, indent: 56),
                   _buildListTile(
+                    context,
                     icon: Icons.shield_outlined,
                     title: 'Security & Keys',
-                    subtitle: 'Password, cryptographic keypairs, sessions',
-                    onTap: () {},
                   ),
-                  const Divider(height: 1, color: Color(0xFFF1F5F9), indent: 52),
+                  Divider(height: 1, color: palette.divider, indent: 56),
                   _buildListTile(
-                    icon: Icons.badge_outlined,
-                    title: 'Linked Credentials',
-                    subtitle: 'Press credentials and hardware attestation',
-                    onTap: () {},
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // SECTION 2: PRIVACY & VERIFICATION
-            const Text(
-              'GEOFENCING & PROTOCOL TOOLS',
-              style: TextStyle(
-                color: AppColors.textMuted,
-                fontSize: 10.5,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.8,
-              ),
-            ),
-            const SizedBox(height: 8),
-
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.bentoBorder, width: 0.9),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x060F172A),
-                    blurRadius: 10,
-                    offset: Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  // Verification Tools Header inside card
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
-                    child: Row(
-                      children: const [
-                        Icon(Icons.verified_user_outlined, color: AppColors.verifiedGreen, size: 20),
-                        SizedBox(width: 10),
-                        Text(
-                          'Verification Tools',
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Switches: GPS Tagging, Device Integrity, VPN Warning
-                  Padding(
-                    padding: const EdgeInsets.only(left: 46, right: 16),
-                    child: Column(
-                      children: [
-                        _buildSwitchRow(
-                          title: 'GNSS Radar Tagging',
-                          value: _gpsTagging,
-                          onChanged: (val) => setState(() => _gpsTagging = val),
-                        ),
-                        _buildSwitchRow(
-                          title: 'Hardware Integrity Attestation',
-                          value: _deviceIntegrity,
-                          onChanged: (val) => setState(() => _deviceIntegrity = val),
-                        ),
-                        _buildSwitchRow(
-                          title: 'Anti-Spoofing & VPN Warning',
-                          value: _vpnDetection,
-                          onChanged: (val) => setState(() => _vpnDetection = val),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-
-                  const Divider(height: 1, color: Color(0xFFF1F5F9)),
-
-                  // Anonymous Reporting Switch
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.visibility_off_outlined, color: AppColors.textSecondary, size: 22),
-                        const SizedBox(width: 12),
-                        const Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Anonymous Reporting',
-                                style: TextStyle(
-                                  color: AppColors.textPrimary,
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              SizedBox(height: 2),
-                              Text(
-                                'Hide identity on public submissions',
-                                style: TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 11.5,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Switch(
-                          value: _anonymousReporting,
-                          activeThumbColor: Colors.white,
-                          activeTrackColor: AppColors.primaryNavy,
-                          inactiveThumbColor: Colors.white,
-                          inactiveTrackColor: const Color(0xFFCBD5E1),
-                          onChanged: (val) => setState(() => _anonymousReporting = val),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const Divider(height: 1, color: Color(0xFFF1F5F9)),
-
-                  // Data Privacy Tile
-                  _buildListTile(
-                    icon: Icons.shield_outlined,
-                    title: 'Data Retention & Encryption',
-                    subtitle: 'Local cache, encrypted traces, and wipe',
-                    onTap: () {},
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 28),
-
-            // AUTHENTICATION ACTION BUTTON (Log Out or Sign In)
-            if (appState.isLoggedIn)
-              InkWell(
-                onTap: () {
-                  showDialog(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                      title: const Text('Log Out', style: TextStyle(fontWeight: FontWeight.w800)),
-                      content: Text('Are you sure you want to log out of ${currentUser.name}?'),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(ctx),
-                          child: const Text('Cancel', style: TextStyle(fontWeight: FontWeight.w700)),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            Navigator.pop(ctx);
-                            appState.logout();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Logged out successfully.'),
-                                behavior: SnackBarBehavior.floating,
-                              ),
-                            );
-                          },
-                          child: const Text('Log Out', style: TextStyle(color: Color(0xFFDC2626), fontWeight: FontWeight.w800)),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  width: double.infinity,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFFECACA), width: 1.2),
-                  ),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.logout_rounded, color: Color(0xFFDC2626), size: 18),
-                      SizedBox(width: 8),
-                      Text(
-                        'Log Out',
-                        style: TextStyle(
-                          color: Color(0xFFDC2626),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            else
-              InkWell(
-                onTap: () {
-                  Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => const LoginScreen()),
-                  );
-                },
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  width: double.infinity,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryNavy,
-                    borderRadius: BorderRadius.circular(16),
+                    icon: Icons.badge_outlined,
+                    title: 'Credentials',
                   ),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.login_rounded, color: Colors.white, size: 18),
-                      SizedBox(width: 8),
-                      Text(
-                        'Log In',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
+                  Divider(height: 1, color: palette.divider),
+
+                  // Verification & Privacy section
+                  _buildSectionLabel(context, 'PRIVACY & LOCATION'),
+                  _buildSwitchRow(
+                    context,
+                    icon: Icons.my_location_rounded,
+                    title: 'Location Tagging',
+                    value: _gpsTagging,
+                    onChanged: (val) => setState(() => _gpsTagging = val),
                   ),
-                ),
+                  Divider(height: 1, color: palette.divider, indent: 56),
+                  _buildSwitchRow(
+                    context,
+                    icon: Icons.verified_user_outlined,
+                    title: 'Device Check',
+                    value: _deviceIntegrity,
+                    onChanged: (val) => setState(() => _deviceIntegrity = val),
+                  ),
+                  Divider(height: 1, color: palette.divider, indent: 56),
+                  _buildSwitchRow(
+                    context,
+                    icon: Icons.vpn_lock_outlined,
+                    title: 'VPN Warning',
+                    value: _vpnDetection,
+                    onChanged: (val) => setState(() => _vpnDetection = val),
+                  ),
+                  Divider(height: 1, color: palette.divider, indent: 56),
+                  _buildSwitchRow(
+                    context,
+                    icon: Icons.visibility_off_outlined,
+                    title: 'Anonymous Posting',
+                    value: _anonymousReporting,
+                    onChanged: (val) => setState(() => _anonymousReporting = val),
+                  ),
+                  Divider(height: 1, color: palette.divider),
+
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 36),
+                    child: appState.isLoggedIn
+                        ? ConstrainedBox(
+                            constraints:
+                                const BoxConstraints(minWidth: double.infinity, minHeight: 48),
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: palette.danger,
+                                side: BorderSide(color: palette.dangerBorder),
+                              ),
+                              onPressed: () {
+                                showDialog(
+                                  context: context,
+                                  builder: (ctx) => AlertDialog(
+                                    title: const Text('Log Out',
+                                        style: TextStyle(fontWeight: FontWeight.w700)),
+                                    content: Text('Log out of ${currentUser.name}?'),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(ctx),
+                                        child: const Text('Cancel'),
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.pop(ctx);
+                                          appState.logout();
+                                          showGtSnackBar(
+                                            context,
+                                            message: 'Logged out',
+                                          );
+                                        },
+                                        child: Text('Log Out',
+                                            style: TextStyle(
+                                                color: palette.danger,
+                                                fontWeight: FontWeight.w700)),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                              child: const Text('Log Out'),
+                            ),
+                          )
+                        : ConstrainedBox(
+                            constraints:
+                                const BoxConstraints(minWidth: double.infinity, minHeight: 48),
+                            child: ElevatedButton(
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (context) => const LoginScreen()),
+                                );
+                              },
+                              child: const Text('Log In'),
+                            ),
+                          ),
+                  ),
+                ],
               ),
-            const SizedBox(height: 36),
-          ],
-        ),
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildListTile({
+  Widget _buildSectionLabel(BuildContext context, String label) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 6),
+      child: Text(label, style: GtTypography.labelCaps(context)),
+    );
+  }
+
+  Widget _buildListTile(
+    BuildContext context, {
     required IconData icon,
     required String title,
-    required String subtitle,
-    required VoidCallback onTap,
+    VoidCallback? onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Icon(icon, color: AppColors.textSecondary, size: 22),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    final palette = context.gt;
+
+    return MergeSemantics(
+      child: Semantics(
+        button: onTap != null,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 52),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              child: Row(
                 children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
+                  Icon(icon, color: palette.textSecondary, size: 20),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: TextStyle(
+                        color: palette.textPrimary,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 11.5,
-                    ),
-                  ),
+                  if (onTap != null)
+                    Icon(Icons.chevron_right_rounded, color: palette.textMuted, size: 20),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: Color(0xFFCBD5E1), size: 20),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildSwitchRow({
+  Widget _buildSwitchRow(
+    BuildContext context, {
+    required IconData icon,
     required String title,
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+    final palette = context.gt;
+
+    return MergeSemantics(
+      child: InkWell(
+        onTap: () => onChanged(!value),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+            child: Row(
+              children: [
+                Icon(icon, color: palette.textSecondary, size: 20),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      color: palette.textPrimary,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Switch(value: value, onChanged: onChanged),
+              ],
             ),
           ),
-          Switch(
-            value: value,
-            activeThumbColor: Colors.white,
-            activeTrackColor: AppColors.primaryNavy,
-            inactiveThumbColor: Colors.white,
-            inactiveTrackColor: const Color(0xFFCBD5E1),
-            onChanged: onChanged,
-          ),
-        ],
+        ),
       ),
     );
   }

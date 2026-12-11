@@ -139,10 +139,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // Should show the composer
-      expect(find.text('Report Draft'), findsOneWidget);
-      expect(find.text('POSTING TO: '), findsOneWidget);
+      expect(find.text(delhiEvent.tagName), findsOneWidget);
+      expect(find.text('On-site'), findsOneWidget);
       expect(find.text('Publish'), findsOneWidget);
-      expect(find.text('Posting Restricted'), findsNothing);
+      expect(find.text('Move inside zone'), findsNothing);
     });
 
     testWidgets('CreatePostScreen restricts and blocks entry if user is outside event radius',
@@ -171,10 +171,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // Should be blocked by Physical Geofence Gate
-      expect(find.text('Posting Restricted'), findsOneWidget);
-      expect(find.text('Physical Geofence Gate'), findsOneWidget);
-      expect(find.textContaining('outside radius'), findsOneWidget);
-      expect(find.text('Back to Tags Feed'), findsOneWidget);
+      expect(find.text('Outside Zone'), findsOneWidget);
+      expect(find.text('Move inside zone'), findsOneWidget);
+      expect(find.textContaining('away from'), findsOneWidget);
+      expect(find.text('Go Back'), findsOneWidget);
       // Publish button must not be visible on restricted screen
       expect(find.text('Publish'), findsNothing);
     });
@@ -226,16 +226,17 @@ void main() {
       expect(find.text('ENTER ZONE'), findsNothing);
       expect(find.text('Simulated presence'), findsNothing);
 
-      // Verify that events outside user location have locked buttons
-      expect(find.text('Outside Radius • Post Locked'), findsWidgets);
+      // Verify that events outside user location have locked icon actions
+      expect(find.byIcon(Icons.lock_outline_rounded), findsWidgets);
+      expect(find.text('Locked'), findsNothing);
 
-      // Tapping a locked button triggers restriction SnackBar and does NOT navigate to CreatePostScreen
-      await tester.tap(find.text('Outside Radius • Post Locked').first);
+      // Tapping a locked action triggers restriction SnackBar and does NOT navigate to CreatePostScreen
+      await tester.tap(find.byIcon(Icons.lock_outline_rounded).first);
       await tester.pump();
 
       expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.textContaining('Cannot enter: You must be physically inside'), findsOneWidget);
-      expect(find.text('Report Draft'), findsNothing);
+      expect(find.textContaining('Move inside'), findsOneWidget);
+      expect(find.text('Publish'), findsNothing);
     });
 
     testWidgets('WriteScreen unlocks post entry for #Namleveed when user location is at event coordinates',
@@ -289,16 +290,17 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      // Should show unlocked simplified CTA button with Write Post (no tag in CTA)
-      expect(find.text('Write Post'), findsOneWidget);
+      // Should show compact unlocked compose action icon (without repeated Write Post text)
+      expect(find.byTooltip('Report in #Namleveed'), findsOneWidget);
+      expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
+      expect(find.text('Write Post'), findsNothing);
       expect(find.text('Write Post Under #Namleveed'), findsNothing);
       expect(find.text('View Feed'), findsNothing);
-      expect(find.text('Inside Geofence Boundary'), findsOneWidget);
-      expect(find.text('UNLOCKED'), findsOneWidget);
+      expect(find.text('On-site'), findsOneWidget);
 
       // Subtitle should not contain "Verified Ground"
       expect(find.textContaining('Verified Ground'), findsNothing);
-      expect(find.textContaining('Sandeepsadan house • 1 contributor • 0 posts'), findsOneWidget);
+      expect(find.textContaining('Sandeepsadan house · 0 posts'), findsOneWidget);
 
       // Tapping on the tag chip opens EventDetailScreen
       await tester.tap(find.text('#Namleveed').last);
@@ -384,9 +386,10 @@ void main() {
       expect(insideY, lessThan(outsideY));
 
       // Boundary UI checks
-      expect(find.text('Inside Geofence Boundary'), findsOneWidget);
-      expect(find.text('UNLOCKED'), findsOneWidget);
-      expect(find.text('LOCKED'), findsWidgets);
+      expect(find.text('On-site'), findsOneWidget);
+      expect(find.byTooltip('Report in #InsideZone'), findsOneWidget);
+      expect(find.text('Write Post'), findsNothing);
+      expect(find.byIcon(Icons.lock_outline_rounded), findsWidgets);
     });
   });
 }

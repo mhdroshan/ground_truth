@@ -6,9 +6,10 @@ import '../providers/app_state.dart';
 import '../providers/location_service.dart';
 import '../services/google_places_service.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 import '../utils/geofence_math.dart';
 import '../widgets/map/tactical_radar_map.dart';
-import '../widgets/common/glass_card.dart';
+import '../widgets/common/minimal_widgets.dart';
 import 'event_detail_screen.dart';
 
 class CreateTagScreen extends StatefulWidget {
@@ -23,7 +24,6 @@ class _CreateTagScreenState extends State<CreateTagScreen> {
   final _descriptionController = TextEditingController();
   final _locationSearchController = TextEditingController();
 
-  // Google Places Selection State
   GeoPoint? _selectedLocation;
   List<PlacePrediction> _placeSuggestions = [];
   bool _isSearchingPlaces = false;
@@ -89,20 +89,17 @@ class _CreateTagScreenState extends State<CreateTagScreen> {
         _selectedLocation = details;
         _isSearchingPlaces = false;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: AppColors.primaryNavy,
-          content: Text('📍 Geofence anchor set to: ${details.label ?? prediction.mainText}'),
-          duration: const Duration(seconds: 2),
-        ),
+      showGtSnackBar(
+        context,
+        message: 'Geofence anchor set to: ${details.label ?? prediction.mainText}',
+        duration: const Duration(seconds: 2),
       );
     } else {
       setState(() => _isSearchingPlaces = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          backgroundColor: AppColors.alertRed,
-          content: Text('Could not fetch coordinates for this location'),
-        ),
+      showGtSnackBar(
+        context,
+        tone: GtSnackTone.danger,
+        message: 'Could not fetch coordinates for this location',
       );
     }
   }
@@ -135,13 +132,11 @@ class _CreateTagScreenState extends State<CreateTagScreen> {
     }
   }
 
-  double get _minRadius {
-    return _selectedUnit == 'km' ? _selectedScope.minKm : _selectedScope.minMi;
-  }
+  double get _minRadius =>
+      _selectedUnit == 'km' ? _selectedScope.minKm : _selectedScope.minMi;
 
-  double get _maxRadius {
-    return _selectedUnit == 'km' ? _selectedScope.maxKm : _selectedScope.maxMi;
-  }
+  double get _maxRadius =>
+      _selectedUnit == 'km' ? _selectedScope.maxKm : _selectedScope.maxMi;
 
   void _onScopeChanged(EventScope scope) {
     setState(() {
@@ -154,11 +149,11 @@ class _CreateTagScreenState extends State<CreateTagScreen> {
     if (_selectedUnit == unit) return;
     setState(() {
       if (unit == 'mi') {
-        // km to mi
-        _radiusValue = (_radiusValue * 0.621371).clamp(_selectedScope.minMi, _selectedScope.maxMi);
+        _radiusValue =
+            (_radiusValue * 0.621371).clamp(_selectedScope.minMi, _selectedScope.maxMi);
       } else {
-        // mi to km
-        _radiusValue = (_radiusValue * 1.60934).clamp(_selectedScope.minKm, _selectedScope.maxKm);
+        _radiusValue =
+            (_radiusValue * 1.60934).clamp(_selectedScope.minKm, _selectedScope.maxKm);
       }
       _selectedUnit = unit;
     });
@@ -167,11 +162,10 @@ class _CreateTagScreenState extends State<CreateTagScreen> {
   void _submitTag() {
     final rawName = _tagNameController.text.trim();
     if (rawName.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          backgroundColor: AppColors.alertRed,
-          content: Text('Please enter an event or tag name'),
-        ),
+      showGtSnackBar(
+        context,
+        tone: GtSnackTone.danger,
+        message: 'Please enter an event or tag name',
       );
       return;
     }
@@ -181,10 +175,13 @@ class _CreateTagScreenState extends State<CreateTagScreen> {
     final appState = context.read<AppState>();
     final locationService = context.read<LocationService>();
 
-    // Anchor: Use Google Place selected location, or fallback to current GPS
     final anchorPoint = _selectedLocation ?? locationService.currentLocation;
 
-    final labelParts = (anchorPoint.label ?? '').split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+    final labelParts = (anchorPoint.label ?? '')
+        .split(',')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
     final tagCity = labelParts.isNotEmpty ? labelParts.first : 'Metro District';
     final tagCountry = labelParts.length > 1 ? labelParts.last : '';
 
@@ -198,7 +195,8 @@ class _CreateTagScreenState extends State<CreateTagScreen> {
       center: anchorPoint,
       city: tagCity,
       country: tagCountry,
-      riskLevel: _selectedCategory == EventCategory.naturalDisaster || _selectedCategory == EventCategory.fire
+      riskLevel: _selectedCategory == EventCategory.naturalDisaster ||
+              _selectedCategory == EventCategory.fire
           ? RiskLevel.critical
           : RiskLevel.high,
     );
@@ -207,7 +205,6 @@ class _CreateTagScreenState extends State<CreateTagScreen> {
 
     Navigator.pop(context);
 
-    // Open detail screen for newly created tag
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -215,26 +212,23 @@ class _CreateTagScreenState extends State<CreateTagScreen> {
       ),
     );
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: const Color(0xFF0D652D),
-        content: Text(
+    showGtSnackBar(
+      context,
+      tone: GtSnackTone.verified,
+      message:
           'Tag "${createdEvent.tagName}" anchored at ${anchorPoint.label ?? 'selected location'} with ${_radiusValue.toStringAsFixed(1)} $_selectedUnit radius!',
-        ),
-      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.gt;
     final locationService = context.watch<LocationService>();
     final userLoc = locationService.currentLocation;
     final activeAnchor = _selectedLocation ?? userLoc;
 
-    // Radius in meters for the map preview
-    final double radiusInMeters = _selectedUnit == 'mi'
-        ? _radiusValue * 1609.344
-        : _radiusValue * 1000.0;
+    final double radiusInMeters =
+        _selectedUnit == 'mi' ? _radiusValue * 1609.344 : _radiusValue * 1000.0;
 
     final previewEvent = EventModel(
       id: 'tag_geo_preview',
@@ -256,106 +250,223 @@ class _CreateTagScreenState extends State<CreateTagScreen> {
       totalVideos: 0,
     );
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.white.withValues(alpha: 0.9),
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primaryNavy),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Text(
-          'Create Event Tag',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 17,
-            fontWeight: FontWeight.w900,
-            letterSpacing: -0.4,
-          ),
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            // STEP 1: Select Location using Google Places API
-            GlassCard(
-              padding: const EdgeInsets.all(18),
-              borderRadius: 24,
-              borderColor: _selectedLocation != null ? AppColors.primaryNavy : null,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Row(
-                        children: [
-                          Icon(Icons.place_rounded, color: Color(0xFFEA4335), size: 22),
-                          SizedBox(width: 8),
-                          Text(
-                            'Step 1: Event Location',
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: -0.3,
+    Widget buildRadarPane({required double mapHeight}) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            color: palette.heroSurface,
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.radar_rounded,
+                          color: GtPrimitives.emerald400,
+                          size: 16,
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Semantics(
+                            header: true,
+                            child: const Text(
+                              'Geofence Boundary Map',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.2,
+                              ),
                             ),
                           ),
-                        ],
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFBFDBFE)),
                         ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.map_rounded, size: 12, color: Color(0xFF1D4ED8)),
-                            SizedBox(width: 4),
-                          ],
+                      ],
+                    ),
+                    GtStatusChip(
+                      label: _selectedLocation != null ? 'GOOGLE PLACE ANCHOR' : 'GPS ANCHOR',
+                      foreground: Colors.white,
+                      background: _selectedLocation != null
+                          ? palette.accent.withValues(alpha: 0.35)
+                          : GtPrimitives.emerald700.withValues(alpha: 0.45),
+                      borderColor: Colors.white.withValues(alpha: 0.22),
+                      fontSize: 9.5,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Anchored to: ${activeAnchor.label ?? 'Current Location'} (${activeAnchor.latitude.toStringAsFixed(4)}, ${activeAnchor.longitude.toStringAsFixed(4)})',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.72),
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Stack(
+            children: [
+              TacticalRadarMap(
+                event: previewEvent,
+                userLocation: userLoc,
+                customCenter: activeAnchor,
+                height: mapHeight,
+                isInteractive: true,
+                onLocationSelected: (newPoint) {
+                  setState(() {
+                    _selectedLocation = newPoint;
+                    _locationSearchController.text =
+                        '${newPoint.latitude.toStringAsFixed(4)}, ${newPoint.longitude.toStringAsFixed(4)}';
+                  });
+                },
+              ),
+              Positioned(
+                top: 10,
+                left: 12,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: palette.heroSurface.withValues(alpha: 0.90),
+                    borderRadius: BorderRadius.circular(GtPrimitives.radiusPill),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.circle, size: 7, color: GtPrimitives.emerald400),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Radius: ${_radiusValue.toStringAsFixed(1)} $_selectedUnit (${GeofenceMath.formatDistance(radiusInMeters)})',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Search any city, landmark, or venue. The radius measurement will be centered here.',
+                ),
+              ),
+            ],
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            decoration: BoxDecoration(
+              color: _selectedLocation != null ? palette.verifiedSoft : palette.surfaceSubtle,
+              border: Border(
+                bottom: BorderSide(color: palette.divider),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  _selectedLocation != null ? Icons.check_circle_rounded : Icons.my_location_rounded,
+                  size: 16,
+                  color: _selectedLocation != null ? palette.verified : palette.textMuted,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    _selectedLocation != null
+                        ? 'Anchored to: ${_selectedLocation!.label} (${_selectedLocation!.latitude.toStringAsFixed(4)}, ${_selectedLocation!.longitude.toStringAsFixed(4)})'
+                        : 'Default: Current GPS Location (${userLoc.label ?? 'Live Coordinates'})',
                     style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 12,
-                      height: 1.35,
+                      fontSize: 11.5,
+                      fontWeight: _selectedLocation != null ? FontWeight.w700 : FontWeight.w500,
+                      color: _selectedLocation != null ? palette.verified : palette.textSecondary,
                     ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 14),
+                ),
+                if (_selectedLocation != null)
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _selectedLocation = null;
+                        _locationSearchController.clear();
+                      });
+                    },
+                    child: const Text('Reset to GPS', style: TextStyle(fontSize: 11.5)),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
 
-                  // Search input field
-                  TextField(
+    Widget buildStepRailForm() {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // STEP 01: Event Location Anchor
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                GtStepRailHeader(
+                  stepNumber: '01',
+                  title: 'Step 1: Event Location',
+                  subtitle: 'Search any city, landmark, or venue. Tap radar map to re-anchor.',
+                  trailing: GtStatusChip(
+                    label: 'Places',
+                    icon: Icons.map_outlined,
+                    foreground: palette.accent,
+                    background: palette.accentSoft,
+                    borderColor: palette.accentBorder,
+                    fontSize: 10,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Semantics(
+                  label: 'Search event location',
+                  child: TextField(
                     controller: _locationSearchController,
                     onChanged: _onLocationQueryChanged,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
+                    style: TextStyle(
+                      color: palette.textPrimary,
                       fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                     ),
                     decoration: InputDecoration(
-                      prefixIcon: const Icon(Icons.search_rounded, color: AppColors.primaryNavy, size: 20),
+                      prefixIcon: Icon(Icons.search_rounded, color: palette.textMuted, size: 20),
                       suffixIcon: _isSearchingPlaces
-                          ? const Padding(
-                              padding: EdgeInsets.all(12),
-                              child: SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryNavy),
+                          ? Semantics(
+                              label: 'Searching locations',
+                              liveRegion: true,
+                              child: Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: palette.accent,
+                                  ),
+                                ),
                               ),
                             )
                           : (_locationSearchController.text.isNotEmpty
                               ? IconButton(
+                                  tooltip: 'Clear location',
                                   icon: const Icon(Icons.clear_rounded, size: 18),
                                   onPressed: () {
                                     _locationSearchController.clear();
@@ -367,704 +478,466 @@ class _CreateTagScreenState extends State<CreateTagScreen> {
                                 )
                               : null),
                       hintText: 'Search place (e.g. Times Square, Connaught Place)...',
-                      hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
-                      filled: true,
-                      fillColor: const Color(0xFFF8FAFC),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: AppColors.primaryNavy, width: 1.5),
-                      ),
                     ),
                   ),
-
-                  // Autocomplete Suggestions Dropdown
-                  if (_placeSuggestions.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    Container(
-                      constraints: const BoxConstraints(maxHeight: 220),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.08),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: ListView.separated(
-                        shrinkWrap: true,
-                        itemCount: _placeSuggestions.length,
-                        separatorBuilder: (context, index) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                        itemBuilder: (context, index) {
-                          final suggestion = _placeSuggestions[index];
-                          return ListTile(
-                            dense: true,
-                            leading: Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFEFF6FF),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: const Icon(Icons.location_on_rounded, size: 16, color: Color(0xFF2563EB)),
-                            ),
-                            title: Text(
-                              suggestion.mainText,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            subtitle: suggestion.secondaryText.isNotEmpty
-                                ? Text(
-                                    suggestion.secondaryText,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
-                                  )
-                                : null,
-                            onTap: () => _selectPlace(suggestion),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-
-                  // Selected Place Confirmation Badge
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                    decoration: BoxDecoration(
-                      color: _selectedLocation != null
-                          ? const Color(0xFFF0FDF4)
-                          : const Color(0xFFF8FAFC),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: _selectedLocation != null
-                            ? const Color(0xFF86EFAC)
-                            : const Color(0xFFE2E8F0),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          _selectedLocation != null ? Icons.check_circle_rounded : Icons.my_location_rounded,
-                          size: 16,
-                          color: _selectedLocation != null ? const Color(0xFF16A34A) : AppColors.textMuted,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            _selectedLocation != null
-                                ? 'Anchored to: ${_selectedLocation!.label} (${_selectedLocation!.latitude.toStringAsFixed(4)}, ${_selectedLocation!.longitude.toStringAsFixed(4)})'
-                                : 'Default: Current GPS Location (${userLoc.label ?? 'Live Coordinates'})',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: _selectedLocation != null ? FontWeight.w800 : FontWeight.w500,
-                              color: _selectedLocation != null ? const Color(0xFF15803D) : AppColors.textSecondary,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        if (_selectedLocation != null)
-                          TextButton(
-                            style: TextButton.styleFrom(
-                              visualDensity: VisualDensity.compact,
-                              padding: const EdgeInsets.symmetric(horizontal: 8),
-                            ),
-                            onPressed: () {
-                              setState(() {
-                                _selectedLocation = null;
-                                _locationSearchController.clear();
-                              });
-                            },
-                            child: const Text(
-                              'Reset to GPS',
-                              style: TextStyle(fontSize: 11, color: AppColors.primaryNavy, fontWeight: FontWeight.w800),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Card 2: Tag Identity & Category
-            GlassCard(
-              padding: const EdgeInsets.all(18),
-              borderRadius: 24,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Row(
-                    children: [
-                      Icon(Icons.tag_rounded, color: AppColors.primaryNavy, size: 22),
-                      SizedBox(width: 8),
-                      Text(
-                        'Tag & Event Identity',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Tag Name Field
-                  const Text(
-                    'EVENT / TAG NAME',
-                    style: TextStyle(
-                      color: AppColors.textMuted,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 0.8,
+                ),
+                if (_placeSuggestions.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Semantics(
+                    container: true,
+                    liveRegion: true,
+                    child: Text(
+                      '${_placeSuggestions.length} location suggestions found',
+                      style: GtTypography.telemetry(context, fontSize: 10.5),
                     ),
                   ),
                   const SizedBox(height: 6),
-                  TextField(
+                  Container(
+                    constraints: const BoxConstraints(maxHeight: 220),
+                    decoration: BoxDecoration(
+                      color: palette.surface,
+                      border: Border(
+                        top: BorderSide(color: palette.divider),
+                        bottom: BorderSide(color: palette.divider),
+                      ),
+                    ),
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: _placeSuggestions.length,
+                      separatorBuilder: (context, index) => Divider(height: 1, color: palette.divider),
+                      itemBuilder: (context, index) {
+                        final suggestion = _placeSuggestions[index];
+                        return ListTile(
+                          minTileHeight: 48,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          leading: Icon(Icons.location_on_rounded, size: 18, color: palette.accent),
+                          title: Text(
+                            suggestion.mainText,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: palette.textPrimary,
+                            ),
+                          ),
+                          subtitle: suggestion.secondaryText.isNotEmpty
+                              ? Text(
+                                  suggestion.secondaryText,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontSize: 11, color: palette.textMuted),
+                                )
+                              : null,
+                          onTap: () => _selectPlace(suggestion),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          Divider(height: 1, color: palette.divider),
+
+          // STEP 02: Tag Identity & Category
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const GtStepRailHeader(
+                  stepNumber: '02',
+                  title: 'Tag & Event Identity',
+                  subtitle: 'Define public hashtag, category classification, and reporting brief.',
+                ),
+                const SizedBox(height: 16),
+                ExcludeSemantics(
+                  child: Text('EVENT / TAG NAME', style: GtTypography.labelCaps(context)),
+                ),
+                const SizedBox(height: 6),
+                Semantics(
+                  label: 'Event or tag name',
+                  child: TextField(
                     controller: _tagNameController,
                     onChanged: (_) => setState(() {}),
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 14,
+                    style: TextStyle(
+                      color: palette.textPrimary,
+                      fontSize: 14.5,
                       fontWeight: FontWeight.w700,
                     ),
                     decoration: InputDecoration(
                       prefixText: '# ',
-                      prefixStyle: const TextStyle(
-                        color: AppColors.primaryNavy,
-                        fontWeight: FontWeight.w900,
+                      prefixStyle: TextStyle(
+                        color: palette.accent,
+                        fontWeight: FontWeight.w800,
                         fontSize: 15,
                       ),
                       hintText: 'e.g. FarmersProtest, FloodRescue, ClimateStrike',
-                      hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
-                      filled: true,
-                      fillColor: const Color(0xFFF8FAFC),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: AppColors.primaryNavy, width: 1.5),
-                      ),
                     ),
                   ),
-                  const SizedBox(height: 16),
-
-                  // Category Selection
-                  const Text(
-                    'EVENT CATEGORY',
-                    style: TextStyle(
-                      color: AppColors.textMuted,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 0.8,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: EventCategory.values.map((cat) {
-                      final isSelected = cat == _selectedCategory;
-                      return ChoiceChip(
-                        label: Text(cat.label),
-                        selected: isSelected,
-                        onSelected: (val) {
-                          if (val) setState(() => _selectedCategory = cat);
-                        },
-                        selectedColor: AppColors.primaryNavy,
-                        backgroundColor: const Color(0xFFF1F5F9),
-                        labelStyle: TextStyle(
-                          color: isSelected ? Colors.white : AppColors.textPrimary,
-                          fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                        ),
-                        side: BorderSide(
-                          color: isSelected ? AppColors.primaryNavy : const Color(0xFFE2E8F0),
-                        ),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Description Field
-                  const Text(
-                    'DESCRIPTION & CONTEXT',
-                    style: TextStyle(
-                      color: AppColors.textMuted,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 0.8,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  TextField(
+                ),
+                const SizedBox(height: 18),
+                Text('EVENT CATEGORY', style: GtTypography.labelCaps(context)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: EventCategory.values.map((cat) {
+                    final isSelected = cat == _selectedCategory;
+                    return GtFilterChip(
+                      label: cat.label,
+                      selected: isSelected,
+                      onTap: () => setState(() => _selectedCategory = cat),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 18),
+                ExcludeSemantics(
+                  child: Text('DESCRIPTION & CONTEXT', style: GtTypography.labelCaps(context)),
+                ),
+                const SizedBox(height: 6),
+                Semantics(
+                  label: 'Event description and context',
+                  child: TextField(
                     controller: _descriptionController,
                     maxLines: 3,
-                    style: const TextStyle(color: AppColors.textPrimary, fontSize: 13.5),
-                    decoration: InputDecoration(
-                      hintText: 'Describe what is happening on the ground and what eyewitnesses should report...',
-                      hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
-                      filled: true,
-                      fillColor: const Color(0xFFF8FAFC),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: AppColors.primaryNavy),
-                      ),
+                    style: TextStyle(color: palette.textPrimary, fontSize: 13.5),
+                    decoration: const InputDecoration(
+                      hintText:
+                          'Describe what is happening on the ground and what eyewitnesses should report...',
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
+          ),
+          Divider(height: 1, color: palette.divider),
 
-            // Card 3: Event Scope & Dynamic Range Slider
-            GlassCard(
-              padding: const EdgeInsets.all(18),
-              borderRadius: 24,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Row(
-                        children: [
-                          Icon(Icons.tune_rounded, color: AppColors.primaryNavy, size: 20),
-                          SizedBox(width: 8),
-                          Text(
-                            'Geofence Radius',
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: -0.3,
+          // STEP 03: Geofence Perimeter & Scope
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                GtStepRailHeader(
+                  stepNumber: '03',
+                  title: 'Geofence Radius',
+                  subtitle: 'Calibrate verified ground verification envelope.',
+                  trailing: Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: palette.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(GtPrimitives.radiusSm),
+                      border: Border.all(color: palette.borderControl),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _buildUnitOption(context, 'km'),
+                        _buildUnitOption(context, 'mi'),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text('SELECT EVENT TYPE', style: GtTypography.labelCaps(context)),
+                const SizedBox(height: 8),
+                Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: palette.borderControl),
+                    borderRadius: BorderRadius.circular(GtPrimitives.radiusMd),
+                  ),
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (int i = 0; i < EventScope.values.length; i++) ...[
+                          if (i > 0) Container(width: 1, color: palette.divider),
+                          Expanded(
+                            child: Builder(
+                              builder: (context) {
+                                final scope = EventScope.values[i];
+                                final isSelected = scope == _selectedScope;
+                                final rangeLabel = _selectedUnit == 'km'
+                                    ? '${scope.minKm.toInt()}-${scope.maxKm.toInt()} km'
+                                    : '${scope.minMi.toInt()}-${scope.maxMi.toInt()} mi';
+                                return Semantics(
+                                  button: true,
+                                  selected: isSelected,
+                                  inMutuallyExclusiveGroup: true,
+                                  label: '${scope.label}, $rangeLabel',
+                                  excludeSemantics: true,
+                                  child: InkWell(
+                                    onTap: () => _onScopeChanged(scope),
+                                    child: Container(
+                                      constraints: const BoxConstraints(minHeight: 48),
+                                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                                      color: isSelected ? palette.accentSoft : Colors.transparent,
+                                      child: Column(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            scope == EventScope.cityWide
+                                                ? Icons.location_city_rounded
+                                                : (scope == EventScope.stateWide
+                                                    ? Icons.map_outlined
+                                                    : Icons.public_rounded),
+                                            size: 19,
+                                            color: isSelected ? palette.accent : palette.textSecondary,
+                                          ),
+                                          const SizedBox(height: 6),
+                                          Text(
+                                            scope.label,
+                                            style: TextStyle(
+                                              color: isSelected ? palette.accent : palette.textPrimary,
+                                              fontSize: 12,
+                                              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                                            ),
+                                            textAlign: TextAlign.center,
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            rangeLabel,
+                                            style: TextStyle(
+                                              color: isSelected ? palette.accent : palette.textMuted,
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w600,
+                                              fontFeatures: const [FontFeature.tabularFigures()],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
                           ),
                         ],
-                      ),
-                      // Unit Switcher (km vs mi)
-                      Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _buildUnitOption('km', 'Kilometers'),
-                            _buildUnitOption('mi', 'Miles'),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-
-                  // Scope Selection Tabs
-                  const Text(
-                    'SELECT EVENT TYPE',
-                    style: TextStyle(
-                      color: AppColors.textMuted,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 0.8,
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: EventScope.values.map((scope) {
-                      final isSelected = scope == _selectedScope;
-                      return Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 3),
-                          child: InkWell(
-                            onTap: () => _onScopeChanged(scope),
-                            borderRadius: BorderRadius.circular(14),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                              decoration: BoxDecoration(
-                                color: isSelected ? AppColors.primaryNavy.withValues(alpha: 0.08) : const Color(0xFFF8FAFC),
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: isSelected ? AppColors.primaryNavy : const Color(0xFFE2E8F0),
-                                  width: isSelected ? 1.5 : 1,
-                                ),
-                              ),
-                              child: Column(
-                                children: [
-                                  Icon(
-                                    scope == EventScope.cityWide
-                                        ? Icons.location_city_rounded
-                                        : (scope == EventScope.stateWide
-                                            ? Icons.map_rounded
-                                            : Icons.public_rounded),
-                                    size: 20,
-                                    color: isSelected ? AppColors.primaryNavy : AppColors.textSecondary,
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    scope.label,
-                                    style: TextStyle(
-                                      color: isSelected ? AppColors.primaryNavy : AppColors.textPrimary,
-                                      fontSize: 12,
-                                      fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    _selectedUnit == 'km'
-                                        ? '${scope.minKm.toInt()}-${scope.maxKm.toInt()} km'
-                                        : '${scope.minMi.toInt()}-${scope.maxMi.toInt()} mi',
-                                    style: TextStyle(
-                                      color: isSelected ? AppColors.primaryNavy : AppColors.textMuted,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    }).toList(),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _selectedScope.description,
+                  style: TextStyle(
+                    color: palette.textSecondary,
+                    fontSize: 12,
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _selectedScope.description,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 11.5,
-                      fontStyle: FontStyle.italic,
+                ),
+                const SizedBox(height: 18),
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(color: palette.divider),
+                      bottom: BorderSide(color: palette.divider),
                     ),
                   ),
-                  const SizedBox(height: 18),
-
-                  // Dynamic Range Slider Box
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Column(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
+                                Text(
                                   'ALLOWED POSTING RADIUS',
-                                  style: TextStyle(
-                                    color: AppColors.textMuted,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 0.8,
-                                  ),
+                                  style: GtTypography.labelCaps(context),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   'Only users inside this boundary can post & verify news',
-                                  style: TextStyle(
-                                    color: AppColors.textSecondary.withValues(alpha: 0.8),
-                                    fontSize: 11,
-                                  ),
+                                  style: TextStyle(color: palette.textSecondary, fontSize: 11.5),
                                 ),
                               ],
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryNavy,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                '${_radiusValue.toStringAsFixed(_radiusValue < 10 ? 1 : 0)} $_selectedUnit',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-
-                        // Interactive Range Slider
-                        SliderTheme(
-                          data: SliderTheme.of(context).copyWith(
-                            trackHeight: 6,
-                            activeTrackColor: AppColors.primaryNavy,
-                            inactiveTrackColor: const Color(0xFFCBD5E1),
-                            thumbColor: AppColors.primaryNavy,
-                            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 9),
-                            overlayColor: AppColors.primaryNavy.withValues(alpha: 0.15),
                           ),
-                          child: Slider(
-                            value: _radiusValue.clamp(_minRadius, _maxRadius),
-                            min: _minRadius,
-                            max: _maxRadius,
-                            onChanged: (val) {
-                              setState(() => _radiusValue = val);
-                            },
-                          ),
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Min: ${_minRadius.toStringAsFixed(1)} $_selectedUnit',
-                              style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5, fontWeight: FontWeight.w700),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: palette.ink,
+                              borderRadius: BorderRadius.circular(GtPrimitives.radiusSm),
                             ),
-                            Text(
-                              'Scope: ${_selectedScope.label}',
-                              style: const TextStyle(color: AppColors.primaryNavy, fontSize: 11, fontWeight: FontWeight.w800),
-                            ),
-                            Text(
-                              'Max: ${_maxRadius.toStringAsFixed(0)} $_selectedUnit',
-                              style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5, fontWeight: FontWeight.w700),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Card 4: Live Radar Map Geofence Preview
-            GlassCard(
-              padding: const EdgeInsets.all(18),
-              borderRadius: 24,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Row(
-                        children: [
-                          Icon(Icons.radar_rounded, color: AppColors.primaryNavy, size: 20),
-                          SizedBox(width: 8),
-                          Text(
-                            'Geofence Boundary Map',
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: -0.3,
+                            child: Text(
+                              '${_radiusValue.toStringAsFixed(_radiusValue < 10 ? 1 : 0)} $_selectedUnit',
+                              style: GtTypography.telemetry(
+                                context,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w800,
+                                color: palette.onInk,
+                              ),
                             ),
                           ),
                         ],
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: _selectedLocation != null ? const Color(0xFFEFF6FF) : const Color(0xFFDCFCE7),
-                          borderRadius: BorderRadius.circular(12),
+                      const SizedBox(height: 10),
+                      SliderTheme(
+                        data: SliderTheme.of(context).copyWith(
+                          trackHeight: 5,
+                          activeTrackColor: palette.ink,
+                          inactiveTrackColor: palette.borderControl,
+                          thumbColor: palette.ink,
+                          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 9),
+                          overlayColor: palette.ink.withValues(alpha: 0.14),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
+                        child: Semantics(
+                          label: 'Geofence radius in $_selectedUnit',
+                          child: Slider(
+                            value: _radiusValue.clamp(_minRadius, _maxRadius),
+                            min: _minRadius,
+                            max: _maxRadius,
+                            semanticFormatterCallback: (val) =>
+                                '${val.toStringAsFixed(val < 10 ? 1 : 0)} $_selectedUnit',
+                            onChanged: (val) => setState(() => _radiusValue = val),
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: double.infinity,
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
+                          runSpacing: 4,
                           children: [
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: BoxDecoration(
-                                color: _selectedLocation != null ? const Color(0xFF2563EB) : const Color(0xFF15803D),
-                                shape: BoxShape.circle,
+                            Text(
+                              'Min: ${_minRadius.toStringAsFixed(1)} $_selectedUnit',
+                              style: GtTypography.telemetry(context, fontSize: 10.5),
+                            ),
+                            Text(
+                              'Scope: ${_selectedScope.label}',
+                              style: TextStyle(
+                                color: palette.accent,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                            const SizedBox(width: 4),
                             Text(
-                              _selectedLocation != null ? 'GOOGLE PLACE ANCHOR' : 'GPS ANCHOR',
-                              style: TextStyle(
-                                color: _selectedLocation != null ? const Color(0xFF1D4ED8) : const Color(0xFF15803D),
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w900,
-                              ),
+                              'Max: ${_maxRadius.toStringAsFixed(0)} $_selectedUnit',
+                              style: GtTypography.telemetry(context, fontSize: 10.5),
                             ),
                           ],
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Anchored to: ${activeAnchor.label ?? 'Current Location'} (${activeAnchor.latitude.toStringAsFixed(4)}, ${activeAnchor.longitude.toStringAsFixed(4)})',
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 12),
-
-                  // Embedded Map View with Radar Circle
-                  Container(
-                    height: 250,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Stack(
-                      children: [
-                        TacticalRadarMap(
-                          event: previewEvent,
-                          userLocation: userLoc,
-                          customCenter: activeAnchor,
-                          height: 250,
-                          isInteractive: true,
-                          onLocationSelected: (newPoint) {
-                            setState(() {
-                              _selectedLocation = newPoint;
-                              _locationSearchController.text =
-                                  '${newPoint.latitude.toStringAsFixed(4)}, ${newPoint.longitude.toStringAsFixed(4)}';
-                            });
-                          },
-                        ),
-                        // Overlay Indicator
-                        Positioned(
-                          top: 10,
-                          left: 12,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.75),
-                              borderRadius: BorderRadius.circular(20),
+                ),
+                const SizedBox(height: 22),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 50),
+                  child: ElevatedButton.icon(
+                    onPressed: _isCreating ? null : _submitTag,
+                    icon: _isCreating
+                        ? SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: palette.onInk,
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.circle, size: 8, color: Color(0xFF22C55E)),
-                                const SizedBox(width: 6),
-                                Text(
-                                  'Radius: ${_radiusValue.toStringAsFixed(1)} $_selectedUnit (${GeofenceMath.formatDistance(radiusInMeters)})',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
+                          )
+                        : const Icon(Icons.add_location_alt_outlined, size: 19),
+                    label: Text(
+                      'Activate Tag "${_tagNameController.text.isNotEmpty ? (_tagNameController.text.startsWith('#') ? _tagNameController.text : '#${_tagNameController.text}') : '#NewTag'}"',
                     ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // Submit Button
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryNavy,
-                  foregroundColor: Colors.white,
-                  elevation: 2,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
                   ),
                 ),
-                onPressed: _isCreating ? null : _submitTag,
-                child: _isCreating
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      )
-                    : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.add_location_alt_rounded, size: 19),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Activate Tag "${_tagNameController.text.isNotEmpty ? (_tagNameController.text.startsWith('#') ? _tagNameController.text : '#${_tagNameController.text}') : '#NewTag'}"',
-                            style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900),
-                          ),
-                        ],
-                      ),
-              ),
+                const SizedBox(height: 24),
+              ],
             ),
-            const SizedBox(height: 24),
-          ],
+          ),
+        ],
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: palette.background,
+      appBar: AppBar(
+        backgroundColor: palette.heroSurface,
+        foregroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          tooltip: 'Back',
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
         ),
+        title: const Text(
+          'Create Event Tag',
+          style: TextStyle(color: Colors.white),
+        ),
+      ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final isWide = constraints.maxWidth >= 840;
+          if (isWide) {
+            final mapHeight = (constraints.maxHeight - 160).clamp(240.0, 480.0);
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 5,
+                  child: SingleChildScrollView(
+                    child: buildRadarPane(mapHeight: mapHeight),
+                  ),
+                ),
+                Container(width: 1, color: palette.divider),
+                Expanded(
+                  flex: 6,
+                  child: SingleChildScrollView(
+                    child: buildStepRailForm(),
+                  ),
+                ),
+              ],
+            );
+          }
+
+          return SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                buildRadarPane(mapHeight: 220),
+                buildStepRailForm(),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
 
-  Widget _buildUnitOption(String unit, String tooltip) {
+  Widget _buildUnitOption(BuildContext context, String unit) {
+    final palette = context.gt;
     final isSelected = _selectedUnit == unit;
-    return InkWell(
-      onTap: () => _onUnitChanged(unit),
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(
-          color: isSelected ? Colors.white : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 2,
-                  ),
-                ]
-              : null,
-        ),
-        child: Text(
-          unit.toUpperCase(),
-          style: TextStyle(
-            color: isSelected ? AppColors.primaryNavy : AppColors.textSecondary,
-            fontSize: 11,
-            fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      inMutuallyExclusiveGroup: true,
+      label: unit == 'km' ? 'Kilometers' : 'Miles',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: () => _onUnitChanged(unit),
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: isSelected ? palette.surface : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            unit.toUpperCase(),
+            style: TextStyle(
+              color: isSelected ? palette.textPrimary : palette.textSecondary,
+              fontSize: 11,
+              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+            ),
           ),
         ),
       ),

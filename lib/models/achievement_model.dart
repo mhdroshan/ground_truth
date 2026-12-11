@@ -13,10 +13,10 @@ enum AchievementCategory {
 }
 
 enum AchievementTier {
-  bronze('Bronze', Color(0xFFCD7F32), Color(0xFFFFF3E0)),
-  silver('Silver', Color(0xFF9E9E9E), Color(0xFFF5F5F5)),
-  gold('Gold', Color(0xFFFFB300), Color(0xFFFFF8E1)),
-  diamond('Diamond', Color(0xFF00ACC1), Color(0xFFE0F7FA));
+  bronze('Bronze', Color(0xFF8C4A08), Color(0xFFFFF3E0)),
+  silver('Silver', Color(0xFF475569), Color(0xFFF1F5F9)),
+  gold('Gold', Color(0xFF925600), Color(0xFFFFF8E1)),
+  diamond('Diamond', Color(0xFF0E7490), Color(0xFFE0F7FA));
 
   final String label;
   final Color primaryColor;

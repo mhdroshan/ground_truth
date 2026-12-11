@@ -128,9 +128,9 @@ void main() {
     await tester.tap(find.text('Read'));
     await tester.pump(const Duration(milliseconds: 100));
 
-    // Verify ReadScreen header and trending posts exist
-    expect(find.text('Global Read & Discover'), findsOneWidget);
-    expect(find.text('Worldwide Trending Posts'), findsOneWidget);
+    // Verify ReadScreen header and trending tabs exist
+    expect(find.text('Discover'), findsOneWidget);
+    expect(find.text('Trending'), findsOneWidget);
 
     // Verify World Map Tag View is removed
     expect(find.text('World Map Tag View'), findsNothing);

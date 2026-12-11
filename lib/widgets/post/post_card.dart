@@ -5,7 +5,7 @@ import '../../models/post_model.dart';
 import '../../providers/app_state.dart';
 import '../../providers/location_service.dart';
 import '../../theme/app_colors.dart';
-import '../common/glass_card.dart';
+import '../common/minimal_widgets.dart';
 import '../common/trust_badge.dart';
 import '../common/safe_image.dart';
 import 'voice_note_player.dart';
@@ -13,6 +13,7 @@ import 'poll_widget.dart';
 import '../../screens/profile_screen.dart';
 import '../../screens/event_detail_screen.dart';
 
+/// Clean minimal post row with generous spacing, plain metadata, and uncluttered media.
 class PostCard extends StatelessWidget {
   final PostModel post;
   final bool? isInsideGeofence;
@@ -35,429 +36,215 @@ class PostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final timeStr = _formatTimestamp(post.createdAt);
-    final appState = Provider.of<AppState>(context, listen: false);
-    final locationService = Provider.of<LocationService>(context, listen: false);
-    final bool effectiveIsOwn = isOwnPost ?? appState.isCurrentUserPost(post);
-    final bool isGeofenceAllowed = isInsideGeofence ??
+    final palette = context.gt;
+    final appState = context.watch<AppState>();
+    final locationService = context.watch<LocationService>();
+
+    final effectiveIsOwn = isOwnPost ?? (post.authorId == appState.currentUser.id);
+    final isGeofenceAllowed = isInsideGeofence ??
         appState.isUserInsidePostGeofence(post, locationService.currentLocation);
-    final bool canVote = !effectiveIsOwn && isGeofenceAllowed;
-    final event = appState.getEventForPost(post);
-    String locationText = post.locationDisplayName;
-    if (event != null) {
-      final tagLocation = event.country.isNotEmpty && !event.city.toLowerCase().contains(event.country.toLowerCase())
-          ? '${event.city}, ${event.country}'
-          : event.city;
-      final isGeneric = locationText.isEmpty ||
-          locationText.toLowerCase().contains('physical location') ||
-          locationText.toLowerCase().contains('verification');
-      locationText = isGeneric ? tagLocation : locationText;
-    } else if (locationText.isEmpty ||
-        locationText.toLowerCase().contains('physical location') ||
-        locationText.toLowerCase().contains('verification')) {
-      locationText = 'Verified Location';
+    final bool canVote = isGeofenceAllowed && !effectiveIsOwn;
+
+    final timeStr = _formatTimestamp(post.createdAt);
+    final targetEvent = appState.getEventForPost(post);
+
+    final rawLocation = post.locationDisplayName.trim();
+    final locationText = (rawLocation.isEmpty ||
+            rawLocation.toLowerCase().contains('verified ground') ||
+            rawLocation.toLowerCase().contains('gps verified'))
+        ? (targetEvent?.cleanLocation ?? '')
+        : rawLocation;
+
+    String? resolvedTagName;
+    if (showTagName) {
+      resolvedTagName = targetEvent?.tagName ?? post.tagName;
+      if (resolvedTagName != null && resolvedTagName.isNotEmpty) {
+        resolvedTagName =
+            resolvedTagName.startsWith('#') ? resolvedTagName : '#$resolvedTagName';
+      }
     }
 
-    final String? resolvedTagName = (event?.tagName != null && event!.tagName.isNotEmpty)
-        ? event.tagName
-        : (post.tagName != null && post.tagName!.trim().isNotEmpty
-            ? (post.tagName!.trim().startsWith('#')
-                ? post.tagName!.trim()
-                : '#${post.tagName!.trim()}')
-            : null);
-
-    final targetEvent = event ?? (resolvedTagName != null
-        ? appState.events.where((e) =>
-            e.tagName.replaceAll('#', '').trim().toLowerCase() ==
-            resolvedTagName.replaceAll('#', '').trim().toLowerCase()).firstOrNull
-        : null);
-
-    return GlassCard(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.all(18),
-      borderRadius: 24,
-      blur: 18,
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        border: Border(bottom: BorderSide(color: palette.divider, width: 1)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. Bento Header: Tag Name Pill + Category Chip
-          if (showTagName && resolvedTagName != null) ...[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: InkWell(
-                    onTap: targetEvent != null
-                        ? () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => EventDetailScreen(eventId: targetEvent.id),
-                              ),
-                            );
-                          }
-                        : null,
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFEFF6FF), Color(0xFFDBEAFE)],
-                        ),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: AppColors.primaryNavy.withValues(alpha: 0.15),
-                          width: 0.8,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.primaryNavy.withValues(alpha: 0.04),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(2.5),
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryNavy.withValues(alpha: 0.12),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.tag_rounded,
-                              size: 11,
-                              color: AppColors.primaryNavy,
-                            ),
-                          ),
-                          const SizedBox(width: 5),
-                          Flexible(
-                            child: Text(
-                              resolvedTagName,
-                              style: const TextStyle(
-                                color: AppColors.primaryNavy,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.2,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          if (targetEvent != null && targetEvent.city.isNotEmpty) ...[
-                            const SizedBox(width: 6),
-                            Container(
-                              width: 3.5,
-                              height: 3.5,
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryNavy.withValues(alpha: 0.35),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                targetEvent.city,
-                                style: TextStyle(
-                                  color: AppColors.primaryNavy.withValues(alpha: 0.8),
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                          if (targetEvent != null) ...[
-                            const SizedBox(width: 4),
-                            Icon(
-                              Icons.chevron_right_rounded,
-                              size: 14,
-                              color: AppColors.primaryNavy.withValues(alpha: 0.5),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                if (targetEvent != null) ...[
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceElevated,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Text(
-                      targetEvent.category.label.toUpperCase(),
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-            const SizedBox(height: 12),
-          ],
-
-          // 2. Bento Author & Credibility Row
+          // Header: Avatar + Author + Time + Follow + Trust
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Author Avatar with verified sentinel
-              InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => ProfileScreen(
-                        userId: post.authorId,
-                        initialAuthorName: post.authorName,
-                        initialAuthorAvatar: post.authorAvatar,
-                        initialAuthorTrustScore: post.authorTrustScore,
-                        isVerifiedJournalist: post.authorIsVerifiedJournalist,
-                      ),
-                    ),
-                  );
-                },
-                borderRadius: BorderRadius.circular(24),
-                child: Stack(
-                  children: [
-                    CircleAvatar(
-                      radius: 20,
-                      backgroundColor: const Color(0xFFE2E8F0),
-                      backgroundImage: getUserAvatarProvider(post.authorAvatar),
-                      onBackgroundImageError: (err, stack) {},
-                    ),
-                    Positioned(
-                      bottom: 0,
-                      right: 0,
-                      child: Container(
-                        width: 14,
-                        height: 14,
-                        decoration: BoxDecoration(
-                          color: AppColors.verifiedGreen,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 1.5),
-                        ),
-                        child: const Icon(
-                          Icons.check,
-                          size: 8,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              UserAvatarWidget(
+                avatarUrl: post.authorAvatar,
+                radius: 18,
+                name: post.authorName,
+                onTap: () => _openAuthorProfile(context),
               ),
-              const SizedBox(width: 10),
-
-              // Name & Location
+              const SizedBox(width: 8),
               Expanded(
-                child: InkWell(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => ProfileScreen(
-                          userId: post.authorId,
-                          initialAuthorName: post.authorName,
-                          initialAuthorAvatar: post.authorAvatar,
-                          initialAuthorTrustScore: post.authorTrustScore,
-                          isVerifiedJournalist: post.authorIsVerifiedJournalist,
-                        ),
-                      ),
-                    );
-                  },
-                  borderRadius: BorderRadius.circular(8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+                child: Semantics(
+                  button: true,
+                  excludeSemantics: true,
+                  label:
+                      'Open ${post.authorName} profile${post.authorIsVerifiedJournalist ? ', Verified Press' : ''}, $timeStr',
+                  child: InkWell(
+                    onTap: () => _openAuthorProfile(context),
+                    borderRadius: BorderRadius.circular(GtPrimitives.radiusSm),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Flexible(
-                            child: Text(
-                              post.authorName,
-                              style: const TextStyle(
-                                color: AppColors.textPrimary,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          if (post.authorIsVerifiedJournalist) ...[
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryNavy.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(
-                                  color: AppColors.primaryNavy.withValues(alpha: 0.2),
-                                  width: 0.8,
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  post.authorName,
+                                  style: TextStyle(
+                                    color: palette.textPrimary,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -0.15,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                              child: const Text(
-                                'PRESS',
+                              if (post.authorIsVerifiedJournalist) ...[
+                                const SizedBox(width: 4),
+                                Icon(Icons.verified_rounded,
+                                    size: 14, color: palette.accent),
+                              ],
+                              const SizedBox(width: 6),
+                              Text(
+                                '· $timeStr',
                                 style: TextStyle(
-                                  color: AppColors.primaryNavy,
-                                  fontSize: 8.5,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 0.5,
+                                  color: palette.textMuted,
+                                  fontSize: 12,
                                 ),
                               ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          Text(
-                            timeStr,
-                            style: const TextStyle(
-                              color: AppColors.textMuted,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                            ),
+                            ],
                           ),
-                          const Text(' • ', style: TextStyle(color: AppColors.textMuted)),
-                          const Icon(Icons.location_on_rounded, size: 11, color: AppColors.radarCyan),
-                          const SizedBox(width: 2),
-                          Flexible(
-                            child: Text(
+                          if (locationText.isNotEmpty)
+                            Text(
                               locationText,
-                              style: const TextStyle(
-                                color: AppColors.radarCyan,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
+                              style: TextStyle(
+                                color: palette.textMuted,
+                                fontSize: 11.5,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                          ),
                         ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
-
-              // Quick Follow / Following Button
-              if (post.authorId != appState.currentUser.id) ...[
-                Builder(
-                  builder: (context) {
-                    final isFollowed = appState.isFollowing(post.authorId);
-                    return InkWell(
-                      onTap: () async {
-                        final nowFollowing = await appState.toggleFollowUser(
-                          post.authorId,
-                          userName: post.authorName,
-                          userAvatar: post.authorAvatar,
-                          userTrustScore: post.authorTrustScore,
-                          isJournalist: post.authorIsVerifiedJournalist,
-                        );
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                nowFollowing
-                                    ? 'Following ${post.authorName}'
-                                    : 'Unfollowed ${post.authorName}',
-                              ),
-                              duration: const Duration(seconds: 2),
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
-                        }
-                      },
-                      borderRadius: BorderRadius.circular(16),
-                      child: Container(
-                        margin: const EdgeInsets.only(right: 6),
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: isFollowed
-                              ? const Color(0xFFDCFCE7)
-                              : AppColors.primaryNavy.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: isFollowed
-                                ? const Color(0xFF86EFAC)
-                                : AppColors.primaryNavy.withValues(alpha: 0.2),
-                            width: 0.9,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              isFollowed ? Icons.check : Icons.add,
-                              size: 11,
-                              color: isFollowed ? const Color(0xFF15803D) : AppColors.primaryNavy,
-                            ),
-                            const SizedBox(width: 3),
-                            Text(
-                              isFollowed ? 'Following' : 'Follow',
-                              style: TextStyle(
-                                color: isFollowed ? const Color(0xFF15803D) : AppColors.primaryNavy,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ],
-
-              // 2026 Liquid Trust Pill
-              TrustBadge(
-                confidenceScore: post.verification.confidenceScore,
-              ),
+              if (post.authorId != appState.currentUser.id)
+                _buildFollowButton(context, appState),
+              const SizedBox(width: 4),
+              TrustBadge(confidenceScore: post.verification.confidenceScore),
             ],
           ),
-          const SizedBox(height: 12),
 
-          // 3. Post Text Content (Exaggerated Minimalism)
+          if (showTagName && resolvedTagName != null) ...[
+            const SizedBox(height: 2),
+            Semantics(
+              button: targetEvent != null,
+              excludeSemantics: true,
+              label: targetEvent != null
+                  ? 'Open event $resolvedTagName'
+                  : resolvedTagName,
+              child: InkWell(
+                onTap: targetEvent != null
+                    ? () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                EventDetailScreen(eventId: targetEvent.id),
+                          ),
+                        );
+                      }
+                    : null,
+                borderRadius: BorderRadius.circular(GtPrimitives.radiusPill),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: targetEvent != null ? 48 : 0,
+                    minHeight: targetEvent != null ? 48 : 0,
+                  ),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    widthFactor: 1.0,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: palette.accentSoft,
+                        borderRadius: BorderRadius.circular(GtPrimitives.radiusPill),
+                      ),
+                      child: Text(
+                        resolvedTagName,
+                        style: TextStyle(
+                          color: palette.accent,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+
+          const SizedBox(height: 8),
+
+          // Body copy
           Text(
             post.content,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 14.5,
-              height: 1.48,
-              letterSpacing: -0.1,
-              fontWeight: FontWeight.w400,
+            style: TextStyle(
+              color: palette.textPrimary,
+              fontSize: 15,
+              height: 1.5,
             ),
           ),
-          const SizedBox(height: 12),
 
-          // 4. Media Attachments based on type
-          if (post.type == PostType.photo && post.mediaUrl != null)
-            _buildPhotoAttachment(context),
-
-          if (post.type == PostType.video && post.videoThumbnailUrl != null)
+          // Clean media attachments (no overlaid labels)
+          if (post.type == PostType.photo && post.mediaUrl != null) ...[
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(GtPrimitives.radiusMd),
+              child: SafeImageWidget(
+                urlOrData: post.mediaUrl!,
+                height: 210,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                semanticLabel: 'Photo attached by ${post.authorName}',
+              ),
+            ),
+          ],
+          if (post.type == PostType.video && post.videoThumbnailUrl != null) ...[
+            const SizedBox(height: 12),
             _buildVideoAttachment(context),
-
-          if (post.type == PostType.voiceNote && post.audioDurationSeconds != null)
+          ],
+          if (post.type == PostType.voiceNote &&
+              post.audioDurationSeconds != null) ...[
+            const SizedBox(height: 12),
             VoiceNotePlayer(
               durationSeconds: post.audioDurationSeconds!,
               waveform: post.waveform,
             ),
-
-          if (post.type == PostType.poll && post.pollOptions != null)
+          ],
+          if (post.type == PostType.poll && post.pollOptions != null) ...[
+            const SizedBox(height: 12),
             PollWidget(
               options: post.pollOptions!,
               userVotedOptionId: post.userVotedPollOptionId,
@@ -465,186 +252,65 @@ class PostCard extends StatelessWidget {
               isOwnPost: effectiveIsOwn,
               onVote: onPollVote ?? (_) {},
             ),
+          ],
 
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
 
-          // 5. Asymmetric Bento Action Bar
+          // Clean minimal footer action bar
           Row(
             children: [
-              // Liquid Voting Capsule
-              Container(
-                decoration: BoxDecoration(
-                  color: canVote
-                      ? Colors.white
-                      : const Color(0xFFF1F5F9).withValues(alpha: 0.7),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: canVote ? AppColors.border : const Color(0xFFE2E8F0),
-                    width: 1,
-                  ),
-                  boxShadow: [
-                    if (canVote)
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.02),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    // Upvote / Verify
-                    Tooltip(
-                      message: effectiveIsOwn
-                          ? 'Voting disabled for your own post'
-                          : (canVote
-                              ? (post.userVote == 1 ? 'Remove verification' : 'Verify true (+20 XP)')
-                              : 'Voting disabled: Outside post geofence radius'),
-                      child: InkWell(
-                        onTap: canVote ? () => onVote(1) : null,
-                        borderRadius: const BorderRadius.horizontal(left: Radius.circular(24)),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-                          child: Row(
-                            children: [
-                              Icon(
-                                post.userVote == 1
-                                    ? Icons.arrow_upward_rounded
-                                    : Icons.arrow_upward_outlined,
-                                size: 16,
-                                color: !canVote
-                                    ? AppColors.textMuted
-                                    : (post.userVote == 1
-                                        ? AppColors.upvote
-                                        : AppColors.textSecondary),
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                '${post.score}',
-                                style: TextStyle(
-                                  color: !canVote
-                                      ? AppColors.textMuted
-                                      : (post.userVote == 1
-                                          ? AppColors.upvote
-                                          : (post.userVote == -1
-                                              ? AppColors.downvote
-                                              : AppColors.textPrimary)),
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    Container(
-                      width: 1,
-                      height: 16,
-                      color: canVote ? AppColors.border : const Color(0xFFE2E8F0),
-                    ),
-                    // Downvote / Dispute
-                    Tooltip(
-                      message: effectiveIsOwn
-                          ? 'Voting disabled for your own post'
-                          : (canVote
-                              ? (post.userVote == -1 ? 'Remove dispute' : 'Dispute false (+20 XP)')
-                              : 'Voting disabled: Outside post geofence radius'),
-                      child: InkWell(
-                        onTap: canVote ? () => onVote(-1) : null,
-                        borderRadius: const BorderRadius.horizontal(right: Radius.circular(24)),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-                          child: Icon(
-                            post.userVote == -1
-                                ? Icons.arrow_downward_rounded
-                                : Icons.arrow_downward_outlined,
-                            size: 16,
-                            color: !canVote
-                                ? AppColors.textMuted
-                                : (post.userVote == -1
-                                    ? AppColors.downvote
-                                    : AppColors.textSecondary),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              _buildVoteButton(
+                context,
+                isUp: true,
+                canVote: canVote,
+                isOwn: effectiveIsOwn,
+                isActive: post.userVote == 1,
+                countText: '${post.score}',
+                onTap: () => onVote(1),
               ),
-
-              // Outside Geofence indicator badge if disabled
-              if (!canVote && !effectiveIsOwn)
-                Padding(
-                  padding: const EdgeInsets.only(left: 6),
-                  child: Tooltip(
-                    message: 'Physical presence inside geofence required to vote',
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4.5),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF1F5F9),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
-                      ),
-                      child: const Row(
+              const SizedBox(width: 4),
+              _buildVoteButton(
+                context,
+                isUp: false,
+                canVote: canVote,
+                isOwn: effectiveIsOwn,
+                isActive: post.userVote == -1,
+                onTap: () => onVote(-1),
+              ),
+              if (!canVote && !effectiveIsOwn) ...[
+                const SizedBox(width: 6),
+                Icon(Icons.lock_outline_rounded, size: 13, color: palette.textMuted),
+              ],
+              const Spacer(),
+              Semantics(
+                button: true,
+                excludeSemantics: true,
+                label: 'Comments, ${post.commentsCount}',
+                child: InkWell(
+                  onTap: onOpenComments,
+                  borderRadius: BorderRadius.circular(GtPrimitives.radiusSm),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.lock_outline_rounded,
-                            size: 11,
-                            color: AppColors.textMuted,
-                          ),
-                          SizedBox(width: 4),
+                          Icon(Icons.chat_bubble_outline_rounded,
+                              size: 16, color: palette.textSecondary),
+                          const SizedBox(width: 6),
                           Text(
-                            'Outside Radius',
+                            '${post.commentsCount}',
                             style: TextStyle(
-                              fontSize: 9.5,
-                              color: AppColors.textMuted,
-                              fontWeight: FontWeight.w800,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: palette.textSecondary,
+                              fontFeatures: const [FontFeature.tabularFigures()],
                             ),
                           ),
                         ],
                       ),
                     ),
-                  ),
-                ),
-              const SizedBox(width: 8),
-
-              // Comments Pill
-              InkWell(
-                onTap: onOpenComments,
-                borderRadius: BorderRadius.circular(20),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.border),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.02),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.chat_bubble_outline_rounded,
-                        size: 14,
-                        color: AppColors.textSecondary,
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        '${post.commentsCount}',
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
                   ),
                 ),
               ),
@@ -655,94 +321,193 @@ class PostCard extends StatelessWidget {
     );
   }
 
-  Widget _buildPhotoAttachment(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border.all(color: AppColors.border, width: 0.8),
-          borderRadius: BorderRadius.circular(16),
+  Widget _buildFollowButton(BuildContext context, AppState appState) {
+    final palette = context.gt;
+    final isFollowed = appState.isFollowing(post.authorId);
+
+    return Semantics(
+      button: true,
+      toggled: isFollowed,
+      excludeSemantics: true,
+      label: isFollowed ? 'Following ${post.authorName}' : 'Follow ${post.authorName}',
+      child: InkWell(
+        onTap: () async {
+          final nowFollowing = await appState.toggleFollowUser(
+            post.authorId,
+            userName: post.authorName,
+            userAvatar: post.authorAvatar,
+            userTrustScore: post.authorTrustScore,
+            isJournalist: post.authorIsVerifiedJournalist,
+          );
+          if (context.mounted) {
+            showGtSnackBar(
+              context,
+              message: nowFollowing
+                  ? 'Following ${post.authorName}'
+                  : 'Unfollowed ${post.authorName}',
+              tone: nowFollowing ? GtSnackTone.verified : GtSnackTone.neutral,
+              duration: const Duration(seconds: 2),
+            );
+          }
+        },
+        borderRadius: BorderRadius.circular(GtPrimitives.radiusPill),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Center(
+            widthFactor: 1.0,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                isFollowed ? 'Following' : 'Follow',
+                style: TextStyle(
+                  color: isFollowed ? palette.verified : palette.accent,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
         ),
-        child: SafeImageWidget(
-          urlOrData: post.mediaUrl!,
-          height: 220,
-          width: double.infinity,
-          fit: BoxFit.cover,
+      ),
+    );
+  }
+
+  Widget _buildVoteButton(
+    BuildContext context, {
+    required bool isUp,
+    required bool canVote,
+    required bool isOwn,
+    required bool isActive,
+    String? countText,
+    required VoidCallback onTap,
+  }) {
+    final palette = context.gt;
+    final activeColor = isUp ? palette.verified : palette.danger;
+    final iconColor = !canVote
+        ? palette.textMuted
+        : (isActive ? activeColor : palette.textSecondary);
+    final labelText = isOwn
+        ? (isUp ? 'Verify disabled on own post' : 'Dispute disabled on own post')
+        : (canVote
+            ? (isUp
+                ? (isActive ? 'Remove verify' : 'Verify true')
+                : (isActive ? 'Remove dispute' : 'Dispute'))
+            : 'Locked outside zone');
+
+    return Semantics(
+      button: true,
+      enabled: canVote,
+      toggled: isActive,
+      excludeSemantics: true,
+      label: countText != null ? '$labelText, score $countText' : labelText,
+      child: Tooltip(
+        message: labelText,
+        child: InkWell(
+          onTap: canVote ? onTap : null,
+          borderRadius: BorderRadius.circular(GtPrimitives.radiusSm),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    isUp ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+                    size: 17,
+                    color: iconColor,
+                  ),
+                  if (countText != null) ...[
+                    const SizedBox(width: 4),
+                    Text(
+                      countText,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: !canVote
+                            ? palette.textMuted
+                            : (isActive
+                                ? activeColor
+                                : (post.userVote == -1
+                                    ? palette.danger
+                                    : palette.textPrimary)),
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openAuthorProfile(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ProfileScreen(
+          userId: post.authorId,
+          initialAuthorName: post.authorName,
+          initialAuthorAvatar: post.authorAvatar,
+          initialAuthorTrustScore: post.authorTrustScore,
+          isVerifiedJournalist: post.authorIsVerifiedJournalist,
         ),
       ),
     );
   }
 
   Widget _buildVideoAttachment(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          SafeImageWidget(
-            urlOrData: post.videoThumbnailUrl!,
-            height: 220,
-            width: double.infinity,
-            fit: BoxFit.cover,
-          ),
-          Container(
-            height: 220,
-            width: double.infinity,
-            color: Colors.black.withValues(alpha: 0.35),
-          ),
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: AppColors.verifiedGreen,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.verifiedGreen.withValues(alpha: 0.4),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
+    final palette = context.gt;
+    return Semantics(
+      label: 'Video from ${post.authorName}',
+      container: true,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(GtPrimitives.radiusMd),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            SafeImageWidget(
+              urlOrData: post.videoThumbnailUrl!,
+              height: 210,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              excludeFromSemantics: true,
+            ),
+            ExcludeSemantics(
+              child: Container(
+                height: 210,
+                width: double.infinity,
+                color: Colors.black.withValues(alpha: 0.2),
+              ),
+            ),
+            ExcludeSemantics(
+              child: Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: palette.heroSurface.withValues(alpha: 0.85),
+                  shape: BoxShape.circle,
                 ),
-              ],
-            ),
-            child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 32),
-          ),
-          Positioned(
-            top: 10,
-            left: 10,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.75),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-              ),
-              child: const Row(
-                children: [
-                  Icon(Icons.videocam_rounded, size: 12, color: AppColors.verifiedGreen),
-                  SizedBox(width: 5),
-                  Text(
-                    'GROUND VIDEO • DEVICE ATTESTED',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 0.6,
-                    ),
-                  ),
-                ],
+                child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 28),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
   String _formatTimestamp(DateTime dt) {
     final diff = DateTime.now().difference(dt);
-    if (diff.inMinutes < 1) return 'Just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    return DateFormat('MMM d, h:mm a').format(dt);
+    if (diff.inMinutes < 1) return 'now';
+    if (diff.inMinutes < 60) return '${diff.inMinutes}m';
+    if (diff.inHours < 24) return '${diff.inHours}h';
+    return DateFormat('MMM d').format(dt);
   }
 }

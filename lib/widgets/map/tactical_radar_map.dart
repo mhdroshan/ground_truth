@@ -69,8 +69,20 @@ class _TacticalRadarMapState extends State<TacticalRadarMap>
     _mapController = MapController();
     _pulseController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2200),
-    )..repeat();
+      duration: const Duration(milliseconds: 2400),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    if (disableAnimations) {
+      _pulseController.stop();
+      _pulseController.value = 0.5;
+    } else if (!_pulseController.isAnimating) {
+      _pulseController.repeat();
+    }
   }
 
   @override
@@ -139,6 +151,8 @@ class _TacticalRadarMapState extends State<TacticalRadarMap>
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.gt;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final center = _activeCenter;
     final centerLatLng = LatLng(center.latitude, center.longitude);
     final userLatLng = LatLng(widget.userLocation.latitude, widget.userLocation.longitude);
@@ -150,14 +164,13 @@ class _TacticalRadarMapState extends State<TacticalRadarMap>
     return Container(
       height: widget.height,
       decoration: BoxDecoration(
-        color: const Color(0xFFEFF3F8),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border, width: 1),
+        color: palette.surfaceSubtle,
+        borderRadius: BorderRadius.circular(GtPrimitives.radiusMd),
+        border: Border.all(color: palette.border, width: 1),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          // Live FlutterMap
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
@@ -177,76 +190,71 @@ class _TacticalRadarMapState extends State<TacticalRadarMap>
               },
             ),
             children: [
-              // 1. Live Google Maps / OSM Tile Layer
               TileLayer(
                 urlTemplate: _buildTileUrl(_currentTheme),
                 userAgentPackageName: 'com.groundtruth.app',
                 maxZoom: 20,
               ),
 
-              // 2. Geofence Boundary Circles & Live Radar Wave
               AnimatedBuilder(
                 animation: _pulseController,
                 builder: (context, _) {
-                  final pulseProgress = _pulseController.value;
+                  final pulseProgress = disableAnimations ? 0.5 : _pulseController.value;
                   final pulseRadius = widget.event.radiusMeters * (0.2 + (pulseProgress * 0.8));
-                  final pulseAlpha = (1.0 - pulseProgress) * 0.25;
+                  final pulseAlpha = (1.0 - pulseProgress) * 0.22;
 
                   return CircleLayer(
                     circles: [
-                      // Pulsing radar sweep circle
-                      CircleMarker(
-                        point: centerLatLng,
-                        radius: pulseRadius,
-                        useRadiusInMeter: true,
-                        color: const Color(0xFF2563EB).withValues(alpha: pulseAlpha),
-                        borderColor: const Color(0xFF2563EB).withValues(alpha: (1.0 - pulseProgress) * 0.5),
-                        borderStrokeWidth: 1.2,
-                      ),
-                      // Core Geofence Boundary
+                      if (!disableAnimations)
+                        CircleMarker(
+                          point: centerLatLng,
+                          radius: pulseRadius,
+                          useRadiusInMeter: true,
+                          color: GtPrimitives.cobalt600.withValues(alpha: pulseAlpha),
+                          borderColor:
+                              GtPrimitives.cobalt600.withValues(alpha: (1.0 - pulseProgress) * 0.45),
+                          borderStrokeWidth: 1.2,
+                        ),
                       CircleMarker(
                         point: centerLatLng,
                         radius: widget.event.radiusMeters,
                         useRadiusInMeter: true,
-                        color: const Color(0xFF2563EB).withValues(alpha: 0.12),
-                        borderColor: const Color(0xFF2563EB),
-                        borderStrokeWidth: 2.0,
+                        color: GtPrimitives.cobalt600.withValues(alpha: 0.11),
+                        borderColor: GtPrimitives.cobalt600,
+                        borderStrokeWidth: 1.8,
                       ),
                     ],
                   );
                 },
               ),
 
-              // 3. Dynamic Markers on Real Coordinates
               MarkerLayer(
                 markers: [
-                  // Center Anchor Marker
                   Marker(
                     point: centerLatLng,
-                    width: 150,
-                    height: 100,
+                    width: 165,
+                    height: 112,
                     alignment: Alignment.center,
                     child: Stack(
                       alignment: Alignment.center,
                       clipBehavior: Clip.none,
                       children: [
-                        // Animated Center Radar Pulse
-                        AnimatedBuilder(
-                          animation: _pulseController,
-                          builder: (context, child) {
-                            final p = _pulseController.value;
-                            return Container(
-                              width: 18 + (p * 26),
-                              height: 18 + (p * 26),
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: const Color(0xFF0038A8).withValues(alpha: (1.0 - p) * 0.45),
-                              ),
-                            );
-                          },
-                        ),
+                        if (!disableAnimations)
+                          AnimatedBuilder(
+                            animation: _pulseController,
+                            builder: (context, child) {
+                              final p = _pulseController.value;
+                              return Container(
+                                width: 18 + (p * 26),
+                                height: 18 + (p * 26),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: GtPrimitives.cobalt600.withValues(alpha: (1.0 - p) * 0.4),
+                                ),
+                              );
+                            },
+                          ),
 
-                        // Solid Center Pin Dot (White ring with Navy center)
                         Container(
                           width: 18,
                           height: 18,
@@ -255,7 +263,7 @@ class _TacticalRadarMapState extends State<TacticalRadarMap>
                             color: Colors.white,
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.25),
+                                color: Colors.black.withValues(alpha: 0.22),
                                 blurRadius: 4,
                                 offset: const Offset(0, 2),
                               ),
@@ -267,13 +275,12 @@ class _TacticalRadarMapState extends State<TacticalRadarMap>
                               height: 10,
                               decoration: const BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: Color(0xFF0038A8),
+                                color: GtPrimitives.obsidian950,
                               ),
                             ),
                           ),
                         ),
 
-                        // Post Count Pill (top-left)
                         if (widget.event.totalPosts > 0)
                           Positioned(
                             top: 14,
@@ -281,43 +288,30 @@ class _TacticalRadarMapState extends State<TacticalRadarMap>
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF86EFAC),
-                                borderRadius: BorderRadius.circular(10),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.15),
-                                    blurRadius: 3,
-                                  ),
-                                ],
+                                color: GtPrimitives.emerald50,
+                                borderRadius: BorderRadius.circular(GtPrimitives.radiusPill),
+                                border: Border.all(color: GtPrimitives.emerald200),
                               ),
                               child: Text(
                                 '${widget.event.totalPosts} posts',
                                 style: const TextStyle(
-                                  color: Color(0xFF14532D),
+                                  color: Color(0xFF065F46),
                                   fontSize: 9.5,
                                   fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.2,
+                                  fontFeatures: [FontFeature.tabularFigures()],
                                 ),
                               ),
                             ),
                           ),
 
-                        // Hotspot / Tag Name Pill (bottom-right)
                         Positioned(
                           bottom: 16,
                           right: 10,
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF0038A8),
-                              borderRadius: BorderRadius.circular(10),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.2),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 1),
-                                ),
-                              ],
+                              color: GtPrimitives.obsidian950,
+                              borderRadius: BorderRadius.circular(GtPrimitives.radiusPill),
                             ),
                             child: Text(
                               widget.event.tagName.isNotEmpty && widget.event.tagName != '#NewTag'
@@ -326,8 +320,7 @@ class _TacticalRadarMapState extends State<TacticalRadarMap>
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 9.5,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.2,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
@@ -336,7 +329,6 @@ class _TacticalRadarMapState extends State<TacticalRadarMap>
                     ),
                   ),
 
-                  // User physical GPS location marker (if away from anchor)
                   if (showSeparateUserMarker)
                     Marker(
                       point: userLatLng,
@@ -349,21 +341,15 @@ class _TacticalRadarMapState extends State<TacticalRadarMap>
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF15803D),
-                              borderRadius: BorderRadius.circular(8),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.2),
-                                  blurRadius: 4,
-                                ),
-                              ],
+                              color: GtPrimitives.emerald700,
+                              borderRadius: BorderRadius.circular(GtPrimitives.radiusPill),
                             ),
                             child: const Text(
                               'Your GPS',
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 9,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
@@ -374,13 +360,7 @@ class _TacticalRadarMapState extends State<TacticalRadarMap>
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: Colors.white,
-                              border: Border.all(color: const Color(0xFF15803D), width: 3),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.25),
-                                  blurRadius: 4,
-                                ),
-                              ],
+                              border: Border.all(color: GtPrimitives.emerald700, width: 3),
                             ),
                           ),
                         ],
@@ -391,35 +371,27 @@ class _TacticalRadarMapState extends State<TacticalRadarMap>
             ],
           ),
 
-          // Top Label Pill if specified (e.g. "CENTRAL PLAZA EVENT")
           if (widget.eventLabel != null)
             Positioned(
               top: 12,
               left: 12,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                  border: Border.all(color: AppColors.border),
+                  color: palette.surface,
+                  borderRadius: BorderRadius.circular(GtPrimitives.radiusPill),
+                  border: Border.all(color: palette.border),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.location_on_rounded, size: 14, color: AppColors.primaryNavy),
+                    Icon(Icons.location_on_rounded, size: 13, color: palette.accent),
                     const SizedBox(width: 5),
                     Text(
                       widget.eventLabel!.toUpperCase(),
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 11,
+                      style: TextStyle(
+                        color: palette.textPrimary,
+                        fontSize: 10.5,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.5,
                       ),
@@ -429,21 +401,20 @@ class _TacticalRadarMapState extends State<TacticalRadarMap>
               ),
             ),
 
-          // Layer Picker Dropdown / Flyout
           if (_showLayerPicker)
             Positioned(
-              right: 52,
+              right: 60,
               bottom: 12,
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.border),
+                  color: palette.surface,
+                  borderRadius: BorderRadius.circular(GtPrimitives.radiusMd),
+                  border: Border.all(color: palette.border),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.15),
-                      blurRadius: 10,
+                      color: Colors.black.withValues(alpha: 0.12),
+                      blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
                   ],
@@ -453,34 +424,45 @@ class _TacticalRadarMapState extends State<TacticalRadarMap>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: MapTileTheme.values.map((theme) {
                     final isSelected = _currentTheme == theme;
-                    return InkWell(
-                      onTap: () {
-                        setState(() {
-                          _currentTheme = theme;
-                          _showLayerPicker = false;
-                        });
-                      },
-                      borderRadius: BorderRadius.circular(6),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
-                              size: 14,
-                              color: isSelected ? AppColors.primaryNavy : AppColors.textMuted,
+                    return Semantics(
+                      button: true,
+                      selected: isSelected,
+                      inMutuallyExclusiveGroup: true,
+                      label: '${theme.label} map style',
+                      child: InkWell(
+                        onTap: () {
+                          setState(() {
+                            _currentTheme = theme;
+                            _showLayerPicker = false;
+                          });
+                        },
+                        borderRadius: BorderRadius.circular(8),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  isSelected
+                                      ? Icons.radio_button_checked
+                                      : Icons.radio_button_off,
+                                  size: 16,
+                                  color: isSelected ? palette.accent : palette.textMuted,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  theme.label,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                                    color: isSelected ? palette.accent : palette.textPrimary,
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: 6),
-                            Text(
-                              theme.label,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                                color: isSelected ? AppColors.primaryNavy : AppColors.textPrimary,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     );
@@ -489,24 +471,25 @@ class _TacticalRadarMapState extends State<TacticalRadarMap>
               ),
             ),
 
-          // Map Control Buttons (Right side: Zoom, Recenter, Layers)
           Positioned(
             right: 12,
             bottom: 12,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _buildMapControl(Icons.add_rounded, _zoomIn, tooltip: 'Zoom In'),
+                _buildMapControl(context, Icons.add_rounded, _zoomIn, tooltip: 'Zoom In'),
                 const SizedBox(height: 6),
-                _buildMapControl(Icons.remove_rounded, _zoomOut, tooltip: 'Zoom Out'),
+                _buildMapControl(context, Icons.remove_rounded, _zoomOut, tooltip: 'Zoom Out'),
                 const SizedBox(height: 6),
                 _buildMapControl(
+                  context,
                   Icons.my_location_rounded,
                   _recenter,
                   tooltip: 'Recenter on Geofence',
                 ),
                 const SizedBox(height: 6),
                 _buildMapControl(
+                  context,
                   Icons.layers_rounded,
                   () {
                     setState(() {
@@ -519,6 +502,7 @@ class _TacticalRadarMapState extends State<TacticalRadarMap>
                 if (widget.onExpand != null) ...[
                   const SizedBox(height: 6),
                   _buildMapControl(
+                    context,
                     Icons.fullscreen_rounded,
                     widget.onExpand!,
                     tooltip: 'Expand Map',
@@ -533,37 +517,42 @@ class _TacticalRadarMapState extends State<TacticalRadarMap>
   }
 
   Widget _buildMapControl(
+    BuildContext context,
     IconData icon,
     VoidCallback onTap, {
     String? tooltip,
     bool isActive = false,
   }) {
-    return Tooltip(
-      message: tooltip ?? '',
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: isActive ? const Color(0xFFEFF6FF) : Colors.white,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: isActive ? const Color(0xFF3B82F6) : AppColors.border,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
+    final palette = context.gt;
+
+    return Semantics(
+      button: true,
+      toggled: isActive,
+      label: tooltip,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: tooltip ?? '',
+        child: Material(
+          color: isActive ? palette.accentSoft : palette.surface,
+          borderRadius: BorderRadius.circular(GtPrimitives.radiusSm),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(GtPrimitives.radiusSm),
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(GtPrimitives.radiusSm),
+                border: Border.all(
+                  color: isActive ? palette.accent : palette.borderControl,
+                ),
               ),
-            ],
-          ),
-          child: Icon(
-            icon,
-            size: 18,
-            color: isActive ? const Color(0xFF1D4ED8) : AppColors.textSecondary,
+              child: Icon(
+                icon,
+                size: 20,
+                color: isActive ? palette.accent : palette.textPrimary,
+              ),
+            ),
           ),
         ),
       ),
