@@ -5,6 +5,7 @@ import 'providers/app_state.dart';
 import 'providers/location_service.dart';
 import 'screens/main_navigation_shell.dart';
 import 'theme/app_theme.dart';
+import 'widgets/common/vpn_guard.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,7 +34,9 @@ void main() async {
 }
 
 class GroundTruthApp extends StatelessWidget {
-  const GroundTruthApp({super.key});
+  final Future<bool> Function()? vpnCheckOverride;
+
+  const GroundTruthApp({super.key, this.vpnCheckOverride});
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +48,12 @@ class GroundTruthApp extends StatelessWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: themeMode,
+      builder: (context, child) {
+        return VpnGuard(
+          checkVpnOverride: vpnCheckOverride,
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       home: const MainNavigationShell(),
     );
   }

@@ -17,8 +17,6 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _gpsTagging = true;
-  bool _deviceIntegrity = true;
-  bool _vpnDetection = false;
   bool _anonymousReporting = false;
 
   @override
@@ -158,22 +156,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: 'Location Tagging',
                     value: _gpsTagging,
                     onChanged: (val) => setState(() => _gpsTagging = val),
-                  ),
-                  Divider(height: 1, color: palette.divider, indent: 56),
-                  _buildSwitchRow(
-                    context,
-                    icon: Icons.verified_user_outlined,
-                    title: 'Device Check',
-                    value: _deviceIntegrity,
-                    onChanged: (val) => setState(() => _deviceIntegrity = val),
-                  ),
-                  Divider(height: 1, color: palette.divider, indent: 56),
-                  _buildSwitchRow(
-                    context,
-                    icon: Icons.vpn_lock_outlined,
-                    title: 'VPN Warning',
-                    value: _vpnDetection,
-                    onChanged: (val) => setState(() => _vpnDetection = val),
                   ),
                   Divider(height: 1, color: palette.divider, indent: 56),
                   _buildSwitchRow(
